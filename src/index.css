@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #09090b;
+  --color-charcoal: #111216;
+  --color-surface: #181920;
+  --color-surface-hover: #20222c;
+  --color-alabaster: #f4f1ea;
+  --color-zinc-muted: #a1a1aa;
+  --color-zinc-dim: #71717a;
+  --color-tangerine: #ff7700;
+  --color-butter: #f4d35e;
+  --color-cream: #faf0ca;
+  --color-navy: #002350;
+}
+
+@layer base {
+  html {
+    background-color: #09090b;
+    color: #f4f1ea;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   PRESERVED ANIMATIONS FROM EXISTING PORTFOLIO
+   https://andreiportfolio-opal.vercel.app/
+   ========================================================================== */
+
+@keyframes deck-to-back {
+  0% {
+    z-index: 20;
+    transform: none;
+    box-shadow: 0 0 #0000;
+  }
+  45% {
+    z-index: 20;
+    transform: translate(var(--deck-x), var(--deck-y)) rotate(var(--deck-r)) scale(1.02);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  }
+  50% {
+    z-index: 10;
+    transform: translate(var(--deck-x), var(--deck-y)) rotate(var(--deck-r)) scale(0.97);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  }
+  to {
+    z-index: 10;
+    transform: none;
+    box-shadow: 0 0 #0000;
+  }
+}
+
+@keyframes deck-to-front {
+  0% {
+    z-index: 10;
+    transform: none;
+  }
+  45% {
+    z-index: 10;
+    transform: scale(0.985);
+  }
+  50% {
+    z-index: 20;
+    transform: scale(0.985);
+  }
+  to {
+    z-index: 20;
+    transform: none;
+  }
+}
+
+.deck-to-back {
+  animation: 750ms cubic-bezier(0.65, 0, 0.35, 1) both deck-to-back;
+}
+
+.deck-to-front {
+  animation: 750ms cubic-bezier(0.65, 0, 0.35, 1) both deck-to-front;
+}
+
+@keyframes draw-line {
+  0% {
+    stroke-dashoffset: 1px;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shoot-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  12% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-100vh - 260px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-to-back,
+  .deck-to-front {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* Custom subtle scrollbars for modals and case study views */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff7700;
+}
