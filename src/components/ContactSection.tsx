@@ -207,17 +207,18 @@ export const ContactSection: React.FC = () => {
       aria-labelledby="contact-heading"
       className="relative z-10 border-b border-[#FF7700] bg-[#0E1016]"
     >
-      {/* Part A: Preserved Split-Curtain Door Reveal + Scroll-Stepped Answer Reveal */}
+      {/* Part A: Split-curtain door reveal + scroll-stepped answers. The curtain fills the
+          screen below the 4rem navbar, but never gets shorter than 440px. */}
       <div
         ref={curtainWrapperRef}
         className="relative border-b border-[#FF7700] bg-[#07070A]"
-        style={doorsOpen ? { height: 'calc(480px + 82svh)' } : undefined}
+        style={doorsOpen ? { height: 'calc(max(440px, 100svh - 4rem) + 82svh)' } : undefined}
       >
         <div
           className={`overflow-hidden bg-[#07070A] [--door:30%] sm:[--door:32%] ${
             doorsOpen
-              ? 'sticky top-16 h-[440px] sm:h-[480px]'
-              : 'relative h-[440px] sm:h-[480px]'
+              ? 'sticky top-16 h-[max(440px,calc(100svh-4rem))]'
+              : 'relative h-[max(440px,calc(100svh-4rem))]'
           }`}
         >
         <div
