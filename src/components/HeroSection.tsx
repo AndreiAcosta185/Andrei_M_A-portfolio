@@ -153,7 +153,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           {/* Back Face: Elevated Dark Retro-Desktop Window with Butter Gold 3-Dot Title Bar */}
           <div
-            className={`absolute inset-[14px_14px_0_0] flex flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.65)] [--deck-x:-48%] [--deck-y:8%] [--deck-r:-4.5deg] sm:[--deck-x:-54%] sm:[--deck-y:10%] sm:[--deck-r:-5deg] ${deckClass(
+            className={`absolute inset-[14px_14px_0_0] flex flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_#FF7700] [--deck-x:-48%] [--deck-y:8%] [--deck-r:-4.5deg] sm:[--deck-x:-54%] sm:[--deck-y:10%] sm:[--deck-r:-5deg] ${deckClass(
               flipped
             )}`}
           >
@@ -356,7 +356,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Front Face: Clean Editorial Dark Studio Card with Butter Gold & Tangerine Monogram */}
           <div
-            className={`absolute inset-[0_0_14px_14px] overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#0E1016] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.65)] [--deck-x:48%] [--deck-y:-8%] [--deck-r:4.5deg] sm:[--deck-x:54%] sm:[--deck-y:-10%] sm:[--deck-r:5deg] ${deckClass(
+            className={`absolute inset-[0_0_14px_14px] overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#0E1016] shadow-[5px_5px_0px_0px_#FF7700] [--deck-x:48%] [--deck-y:-8%] [--deck-r:4.5deg] sm:[--deck-x:54%] sm:[--deck-y:-10%] sm:[--deck-r:5deg] ${deckClass(
               !flipped
             )}`}
           >

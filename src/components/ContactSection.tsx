@@ -507,7 +507,7 @@ export const ContactSection: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
             noValidate
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.65)]"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] shadow-[7px_7px_0px_0px_#FF7700]"
           >
             <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-5 text-[#002350]">
               <div className="flex items-center gap-2.5">

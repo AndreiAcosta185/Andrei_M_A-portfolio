@@ -523,7 +523,7 @@ const PreservedScrollDeck: React.FC<{
                   className="group absolute bottom-[24px] left-1/2 z-(--z) ml-[calc(var(--card-w)/-2)] h-(--card-h) w-(--card-w) origin-[50%_120%] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.34,1.2,0.5,1)] hover:z-30 has-focus-visible:z-30 motion-reduce:transition-none"
                 >
                   {/* Hybrid Dark Retro-Desktop Deck Card */}
-                  <article className="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.55)] transition-[translate,box-shadow] duration-200 ease-out group-hover:-translate-y-2 group-hover:shadow-[7px_7px_0px_0px_rgba(255,119,0,0.75)]">
+                  <article className="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_#FF7700] transition-[translate,box-shadow] duration-200 ease-out group-hover:-translate-y-2 group-hover:shadow-[7px_7px_0px_0px_#FF7700]">
                     <div className="flex h-[40px] shrink-0 items-center gap-2.5 border-b border-[#FF7700] bg-[#F4D35E] px-4 text-[#002350]">
                       <span aria-hidden="true" className="flex gap-[5px]">
                         <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
@@ -585,7 +585,7 @@ const PreservedScrollDeck: React.FC<{
           {activeProject && (
             <div
               ref={modalBoxRef}
-              className={`relative overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.65)] transition-[width] duration-200 ${
+              className={`relative overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700] transition-[width] duration-200 ${
                 deckShowCaseStudy ? 'w-[min(940px,100%)]' : 'w-[min(720px,100%)]'
               }`}
             >
@@ -795,7 +795,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
 
       <div className="mx-auto max-w-[1200px] border-t border-white/10 px-5 py-16 lg:px-8 lg:py-20">
         {/* Dropdown Header Bar: Title + Filter Dropdown + Expand/Collapse Dropdown Toggle */}
-        <div className="rounded-[12px] border border-[#FF7700] bg-[#14161F] p-5 shadow-[5px_5px_0px_0px_rgba(255,119,0,0.45)] sm:p-6">
+        <div className="rounded-[12px] border border-[#FF7700] bg-[#14161F] p-5 shadow-[5px_5px_0px_0px_#FF7700] sm:p-6">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div>
               <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">
@@ -905,7 +905,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                   <article
                     key={project.id}
                     data-carousel-card
-                    className="group flex w-[88%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#0E1016] shadow-[4px_4px_0px_0px_rgba(255,119,0,0.45)] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(255,119,0,0.68)] sm:w-[calc(50%-12px)]"
+                    className="group flex w-[88%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#0E1016] shadow-[4px_4px_0px_0px_#FF7700] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_#FF7700] sm:w-[calc(50%-12px)]"
                   >
                     <div>
                       <div
@@ -1027,7 +1027,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`max-h-[90vh] w-full overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.65)] transition-[max-width] duration-200 ${
+            className={`max-h-[90vh] w-full overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700] transition-[max-width] duration-200 ${
               inspectShowCaseStudy ? 'max-w-4xl' : 'max-w-2xl'
             }`}
           >

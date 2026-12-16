@@ -38,7 +38,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.55)]"
+        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-6 py-3.5 text-[#002350]">

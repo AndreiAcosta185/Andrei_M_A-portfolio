@@ -54,10 +54,10 @@ const EditorialWindow: React.FC<EditorialWindowProps> = ({
         ...(drag.style ?? {}),
         zIndex: ctx?.zIndexOf(title),
       }}
-      className={`overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] [rotate:var(--card-rotate,0deg)] transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_rgba(255,119,0,0.72)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+      className={`overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] [rotate:var(--card-rotate,0deg)] transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_#FF7700] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
         drag.isDragging
-          ? 'shadow-[9px_9px_0px_0px_rgba(255,119,0,0.85)]!'
-          : 'shadow-[5px_5px_0px_0px_rgba(255,119,0,0.55)]'
+          ? 'shadow-[9px_9px_0px_0px_#FF7700]!'
+          : 'shadow-[5px_5px_0px_0px_#FF7700]'
       } ${className}`}
     >
       {/* Preserved 3-Dot Retro-Desktop Title Bar */}

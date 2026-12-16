@@ -135,8 +135,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateSection }) => {
     <header
       className={`fixed top-3 left-1/2 z-50 w-[min(1200px,calc(100%-24px))] -translate-x-1/2 overflow-hidden rounded-[12px] border border-[#FF7700] transition-[box-shadow,background-color] duration-300 motion-reduce:transition-none ${
         condensed || mobileOpen
-          ? 'bg-[#0E1016]/95 shadow-[3px_3px_0px_0px_rgba(255,119,0,0.65)] backdrop-blur-md'
-          : 'bg-[#0E1016]/90 shadow-[4px_4px_0px_0px_rgba(255,119,0,0.5)] backdrop-blur-sm'
+          ? 'bg-[#0E1016]/95 shadow-[3px_3px_0px_0px_#FF7700] backdrop-blur-md'
+          : 'bg-[#0E1016]/90 shadow-[4px_4px_0px_0px_#FF7700] backdrop-blur-sm'
       }`}
     >
       <div

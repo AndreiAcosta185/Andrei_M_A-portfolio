@@ -46,7 +46,7 @@ export const CertificationsSection: React.FC = () => {
           {CERTIFICATIONS.map((cert, index) => (
             <article
               key={cert.id}
-              className="group flex flex-col justify-between overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.5)] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_rgba(255,119,0,0.72)]"
+              className="group flex flex-col justify-between overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_#FF7700] transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_#FF7700]"
             >
               <button
                 type="button"
@@ -132,7 +132,7 @@ export const CertificationsSection: React.FC = () => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.65)]"
+            className="w-full max-w-xl overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
           >
             <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-5 text-[#002350]">
               <div className="flex items-center gap-2.5">

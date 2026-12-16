@@ -183,7 +183,7 @@ export const SkillsSection: React.FC = () => {
               id="skills-tabpanel"
               role="tabpanel"
               aria-labelledby={`skills-tab-${current.id}`}
-              className="overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.55)]"
+              className="overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_#FF7700]"
             >
               <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-4 text-[#002350]">
                 <div className="flex items-center gap-2.5">
