@@ -5,15 +5,16 @@ import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { CaseStudiesSection } from './components/CaseStudiesSection';
-import { ResumeSection } from './components/ResumeSection';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { DesignSpecsDrawer } from './components/DesignSpecsDrawer';
 
 export default function App() {
-  const [activeCaseStudy, setActiveCaseStudy] = useState<'citracker' | 'posture-vest'>('citracker');
+  const [requestedCaseStudy, setRequestedCaseStudy] = useState<{
+    id: 'citracker' | 'posture-vest';
+    nonce: number;
+  } | null>(null);
   const [specsOpen, setSpecsOpen] = useState(false);
 
   const scrollToSection = useCallback((sectionId: string) => {
@@ -25,14 +26,14 @@ export default function App() {
 
   const handleOpenCaseStudy = useCallback(
     (id: 'citracker' | 'posture-vest') => {
-      setActiveCaseStudy(id);
-      scrollToSection('case-studies');
+      scrollToSection('projects');
+      setRequestedCaseStudy({ id, nonce: Date.now() });
     },
     [scrollToSection]
   );
 
   return (
-    <div id="top" className="relative min-h-dvh bg-[#09090B] text-[#F4F1EA]">
+    <div id="top" className="relative min-h-dvh bg-[#07070A] text-[#FAF0CA]">
       {/* Preserved Ambient Shooting Stars & 4px Pixel-Grid Cursor System */}
       <ScrollShootingStars />
       <PixelCursorCanvas />
@@ -40,12 +41,11 @@ export default function App() {
       {/* Top Navigation */}
       <Navbar onNavigateSection={scrollToSection} />
 
-      {/* Main 8-Section Portfolio Flow */}
+      {/* Main 6-Section Portfolio Flow */}
       <main className="relative">
         <HeroSection
           onViewProjects={() => scrollToSection('projects')}
           onOpenCaseStudy={handleOpenCaseStudy}
-          onDownloadResume={() => scrollToSection('resume')}
           onContactClick={() => scrollToSection('contact')}
         />
 
@@ -53,14 +53,7 @@ export default function App() {
 
         <SkillsSection />
 
-        <ProjectsSection onOpenCaseStudy={handleOpenCaseStudy} />
-
-        <CaseStudiesSection
-          activeStudyId={activeCaseStudy}
-          onSelectStudy={setActiveCaseStudy}
-        />
-
-        <ResumeSection onWorkWithMe={() => scrollToSection('contact')} />
+        <ProjectsSection requestedCaseStudy={requestedCaseStudy} />
 
         <CertificationsSection />
 

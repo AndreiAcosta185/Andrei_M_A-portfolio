@@ -5,13 +5,13 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-obsidian: #09090b;
-  --color-charcoal: #111216;
-  --color-surface: #181920;
-  --color-surface-hover: #20222c;
-  --color-alabaster: #f4f1ea;
-  --color-zinc-muted: #a1a1aa;
-  --color-zinc-dim: #71717a;
+  --color-obsidian: #07070a;
+  --color-charcoal: #0e1016;
+  --color-surface: #14161f;
+  --color-surface-hover: #1c1f2b;
+  --color-alabaster: #faf0ca;
+  --color-zinc-muted: #b0b3c0;
+  --color-zinc-dim: #787c8c;
   --color-tangerine: #ff7700;
   --color-butter: #f4d35e;
   --color-cream: #faf0ca;
@@ -20,13 +20,14 @@
 
 @layer base {
   html {
-    background-color: #09090b;
-    color: #f4f1ea;
+    background-color: #07070a;
+    color: #faf0ca;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
+    background-color: #07070a;
     overflow-x: clip;
   }
 
@@ -153,7 +154,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: #27272a;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

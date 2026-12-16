@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SKILL_CATEGORIES } from '../data/portfolioData';
+import { ScrollTypewriter } from './ScrollTypewriter';
 
 export const SkillsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -14,7 +15,6 @@ export const SkillsSection: React.FC = () => {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Preserved SVG Cubic-Bezier Line Measurement from existing portfolio
   const measureConnector = useCallback(() => {
     const sectionRect = sectionRef.current?.getBoundingClientRect();
     const labelRect = tabRefs.current[activeIndex]
@@ -79,7 +79,7 @@ export const SkillsSection: React.FC = () => {
       ref={sectionRef}
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative z-10 border-b border-white/[0.08] bg-[#09090B] py-20 lg:py-28"
+      className="relative z-10 border-b border-[#FF7700] bg-[#07070A] py-24 lg:py-28"
     >
       {/* Preserved draw-line SVG Cubic-Bezier Connector on Desktop */}
       {connector && (
@@ -93,13 +93,13 @@ export const SkillsSection: React.FC = () => {
             pathLength={1}
             fill="none"
             stroke="#FF7700"
-            strokeWidth={2.5}
+            strokeWidth={3}
             strokeLinecap="round"
             strokeDasharray={1}
             className="animate-[draw-line_550ms_cubic-bezier(0.65,0,0.35,1)_both] motion-reduce:animate-none"
           />
-          <circle cx={connector.x1} cy={connector.y1} r={5} fill="#FF7700" />
-          <circle cx={connector.x2} cy={connector.y2} r={4} fill="#F4D35E" />
+          <circle cx={connector.x1} cy={connector.y1} r={6} fill="#FF7700" />
+          <circle cx={connector.x2} cy={connector.y2} r={5} fill="#F4D35E" />
         </svg>
       )}
 
@@ -107,16 +107,25 @@ export const SkillsSection: React.FC = () => {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-16">
           {/* Header aligned top-right on desktop */}
           <div className="lg:col-span-6 lg:col-start-7 lg:text-right">
-            <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">02. Capabilities</p>
+            <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">
+              <ScrollTypewriter text="02. Capabilities" startRatio={0.96} endRatio={0.7} />
+            </p>
             <h2
               id="skills-heading"
-              className="mt-2 font-display text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#F4F1EA]"
+              className="mt-2 font-display text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-[#FAF0CA]"
             >
-              Skills &amp; Technical Stack
+              <ScrollTypewriter
+                segments={[{ text: 'Skills and ' }, { text: 'Tools', className: 'text-[#FF7700]' }]}
+                startRatio={0.96}
+                endRatio={0.64}
+              />
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] lg:ml-auto lg:max-w-md">
-              Organized across design, engineering, and workflow tools—without arbitrary proficiency
-              bars.
+            <p className="mt-3 text-sm leading-relaxed text-[#B0B3C0] lg:ml-auto lg:max-w-md">
+              <ScrollTypewriter
+                text="Organized across design, engineering, and workflow tools—without arbitrary proficiency bars."
+                startRatio={0.96}
+                endRatio={0.56}
+              />
             </p>
           </div>
 
@@ -147,12 +156,12 @@ export const SkillsSection: React.FC = () => {
                     if (e.pointerType === 'mouse') selectTab(idx);
                   }}
                   className={`group flex min-h-[44px] cursor-pointer items-baseline gap-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF7700] ${
-                    selected ? 'text-[#F4F1EA]' : 'text-[#71717A] hover:text-[#A1A1AA]'
+                    selected ? 'text-[#FAF0CA]' : 'text-[#FAF0CA]/35 hover:text-[#FAF0CA]/75'
                   }`}
                 >
                   <span
                     className={`font-mono text-xs tabular-nums ${
-                      selected ? 'text-[#FF7700]' : 'text-[#71717A]'
+                      selected ? 'text-[#FF7700]' : 'text-[#787C8C]'
                     }`}
                   >
                     0{idx + 1}
@@ -161,37 +170,39 @@ export const SkillsSection: React.FC = () => {
                     data-skill-label
                     className="inline-block font-display text-[clamp(1.5rem,2.6vw,2.35rem)] font-semibold leading-[1.15]"
                   >
-                    {cat.label}
+                    <ScrollTypewriter text={cat.label} startRatio={0.96} endRatio={0.58} />
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Skill Items Panel (Right Column) */}
+          {/* Hybrid Dark-Editorial & Butter 3-Dot Retro Skill Window (Right Column) */}
           <div ref={panelRef} className="lg:col-span-6 lg:col-start-7 lg:row-start-2">
             <div
               id="skills-tabpanel"
               role="tabpanel"
               aria-labelledby={`skills-tab-${current.id}`}
-              className="overflow-hidden rounded-xl border border-[#FF7700]/35 bg-[#181920]"
+              className="overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[5px_5px_0px_0px_rgba(255,119,0,0.55)]"
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#111216] px-5 py-3">
+              <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-4 text-[#002350]">
                 <div className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="flex gap-1.5">
-                    <span className="size-2.5 rounded-full bg-[#FF7700]" />
-                    <span className="size-2.5 rounded-full bg-[#F4D35E]/75" />
-                    <span className="size-2.5 rounded-full bg-white/20" />
+                  <span aria-hidden="true" className="flex gap-[5px]">
+                    <span className="size-[12px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+                    <span className="size-[12px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+                    <span className="size-[12px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                   </span>
-                  <span className="font-mono text-xs text-[#A1A1AA]">{current.fileTag}</span>
+                  <span className="font-mono text-xs font-semibold tracking-[1px] uppercase">
+                    {current.fileTag}
+                  </span>
                 </div>
-                <span className="font-mono text-xs text-[#71717A] tabular-nums">
+                <span className="font-mono text-xs font-medium text-[#002350]/75 tabular-nums">
                   {current.items.length} items
                 </span>
               </div>
 
               <div className="p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-[#A1A1AA]">{current.summary}</p>
+                <p className="text-sm leading-relaxed text-[#B0B3C0]">{current.summary}</p>
 
                 {/* Preserved fade-up staggered reveal */}
                 <ul
@@ -202,11 +213,11 @@ export const SkillsSection: React.FC = () => {
                     <li
                       key={item}
                       style={{ animationDelay: `${120 + idx * 50}ms` }}
-                      className="flex animate-[fade-up_400ms_ease-out_both] items-center gap-3 border-b border-white/[0.06] pb-3 text-[16px] font-medium text-[#F4F1EA] motion-reduce:animate-none"
+                      className="flex animate-[fade-up_400ms_ease-out_both] items-center gap-3 border-b border-white/10 pb-3 text-[16px] font-semibold text-[#FAF0CA] motion-reduce:animate-none"
                     >
                       <span
                         aria-hidden="true"
-                        className="size-2 shrink-0 rounded-[2px] bg-[#FF7700]"
+                        className="size-2 shrink-0 rounded-none bg-[#FF7700]"
                       />
                       <span>{item}</span>
                     </li>

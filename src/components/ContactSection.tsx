@@ -29,20 +29,24 @@ const QNA_NODES: QnaNode[] = [
   },
 ];
 
+const isReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export const ContactSection: React.FC = () => {
-  // Preserved Split-Curtain Door Reveal state & SVG node progression
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [reachedCount, setReachedCount] = useState(0);
+  const [composerOpen, setComposerOpen] = useState(false);
   const prevReachedRef = useRef(0);
+  const baselineTopRef = useRef(64);
   const [coords, setCoords] = useState<{
     tops: { x: number; y: number }[];
     bottoms: { x: number; y: number }[];
   }>({ tops: [], bottoms: [] });
 
+  const curtainWrapperRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const boxRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Prototype Contact Form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -62,13 +66,59 @@ export const ContactSection: React.FC = () => {
     const onHashOrAnchor = (e: MouseEvent) => {
       const link = (e.target as HTMLElement | null)?.closest('a');
       if (link?.getAttribute('href') === '#contact') {
+        baselineTopRef.current = 64;
         setDoorsOpen(true);
+        setReachedCount(isReducedMotion() ? QNA_NODES.length : 0);
       }
     };
     document.addEventListener('click', onHashOrAnchor);
-    if (window.location.hash === '#contact') setDoorsOpen(true);
+    if (window.location.hash === '#contact') {
+      baselineTopRef.current = 64;
+      setDoorsOpen(true);
+    }
     return () => document.removeEventListener('click', onHashOrAnchor);
   }, []);
+
+  useEffect(() => {
+    if (!doorsOpen) return;
+    if (isReducedMotion()) {
+      setReachedCount(QNA_NODES.length);
+      return;
+    }
+    const wrapper = curtainWrapperRef.current;
+    if (!wrapper) return;
+
+    let raf = 0;
+    const measureScrollReveal = () => {
+      raf = 0;
+      const rect = wrapper.getBoundingClientRect();
+      const scrolledPastPin = Math.max(0, baselineTopRef.current - rect.top);
+      const stepPx = Math.max(130, window.innerHeight * 0.2);
+
+      let next = 0;
+      if (scrolledPastPin >= stepPx * 2.15) {
+        next = 3;
+      } else if (scrolledPastPin >= stepPx * 1.2) {
+        next = 2;
+      } else if (scrolledPastPin >= stepPx * 0.35) {
+        next = 1;
+      }
+
+      setReachedCount((prev) => (next !== prev ? next : prev));
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measureScrollReveal);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [doorsOpen]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -97,8 +147,10 @@ export const ContactSection: React.FC = () => {
   }, [doorsOpen]);
 
   const handleOpenDoors = () => {
+    const rectTop = curtainWrapperRef.current?.getBoundingClientRect().top ?? 64;
+    baselineTopRef.current = Math.min(64, rectTop);
     setDoorsOpen(true);
-    setReachedCount(1);
+    setReachedCount(isReducedMotion() ? QNA_NODES.length : 0);
   };
 
   const handleCloseDoors = () => {
@@ -108,6 +160,23 @@ export const ContactSection: React.FC = () => {
 
   const toggleQnaNode = (idx: number) => {
     setReachedCount((prev) => (idx < prev ? idx : idx + 1));
+  };
+
+  useEffect(() => {
+    if (!composerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setComposerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [composerOpen]);
+
+  const handleOpenComposer = () => {
+    setComposerOpen(true);
+    setTimeout(() => {
+      const nameInput = document.getElementById('contact-name') as HTMLInputElement | null;
+      nameInput?.focus({ preventScroll: true });
+    }, 60);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -134,11 +203,21 @@ export const ContactSection: React.FC = () => {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative z-10 overflow-hidden bg-[#09090B]"
+      className="relative z-10 border-b border-[#FF7700] bg-[#0E1016]"
     >
-      {/* Part A: Preserved Split-Curtain Door Reveal + Sequential SVG Q&A */}
-      <div className="relative h-[440px] overflow-hidden border-b border-white/[0.08] bg-[#09090B] [--door:30%] sm:h-[480px] sm:[--door:32%]">
-        {/* Revealed Interior Stage */}
+      {/* Part A: Preserved Split-Curtain Door Reveal + Scroll-Stepped Answer Reveal */}
+      <div
+        ref={curtainWrapperRef}
+        className="relative border-b border-[#FF7700] bg-[#07070A]"
+        style={doorsOpen ? { height: 'calc(480px + 82svh)' } : undefined}
+      >
+        <div
+          className={`overflow-hidden bg-[#07070A] [--door:30%] sm:[--door:32%] ${
+            doorsOpen
+              ? 'sticky top-16 h-[440px] sm:h-[480px]'
+              : 'relative h-[440px] sm:h-[480px]'
+          }`}
+        >
         <div
           inert={!doorsOpen}
           className="absolute inset-0 flex items-center justify-center px-[18%] py-10"
@@ -149,7 +228,6 @@ export const ContactSection: React.FC = () => {
               doorsOpen ? 'scale-100 opacity-100 delay-300' : 'scale-95 opacity-0'
             }`}
           >
-            {/* Sequential SVG Cubic-Bezier Connectors */}
             {coords.tops.length > 0 && (
               <svg
                 aria-hidden="true"
@@ -217,7 +295,7 @@ export const ContactSection: React.FC = () => {
                     data-question="true"
                     aria-expanded={shown}
                     onClick={() => toggleQnaNode(idx)}
-                    className={`col-start-1 row-start-1 cursor-pointer font-display text-lg font-semibold text-[#F4F1EA] underline decoration-[#FF7700]/60 underline-offset-4 transition-[opacity,translate,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:decoration-[#FF7700] sm:text-2xl ${
+                    className={`col-start-1 row-start-1 cursor-pointer font-display text-lg font-semibold text-[#FAF0CA] underline decoration-[#FF7700] decoration-2 underline-offset-4 transition-[opacity,translate,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-2xl ${
                       shown
                         ? 'pointer-events-none -translate-y-2 opacity-0 blur-sm'
                         : 'translate-y-0 opacity-100 blur-0'
@@ -244,26 +322,33 @@ export const ContactSection: React.FC = () => {
           </div>
 
           {doorsOpen && (
-            <button
-              type="button"
-              onClick={handleCloseDoors}
-              aria-label="Close split curtain reveal"
-              className="absolute top-4 right-4 z-20 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-white/15 bg-[#181920] px-3 py-1.5 font-mono text-xs text-[#A1A1AA] hover:border-[#FF7700] hover:text-[#F4F1EA]"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              <span>Close Curtain</span>
-            </button>
+            <>
+              <p className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 font-mono text-[11px] tracking-[0.04em] text-[#F4D35E]/90">
+                {reachedCount < QNA_NODES.length
+                  ? `Scroll down to reveal hidden answers (${reachedCount}/${QNA_NODES.length})`
+                  : `All ${QNA_NODES.length}/${QNA_NODES.length} answers revealed · Scroll down to Contact`}
+              </p>
+              <button
+                type="button"
+                onClick={handleCloseDoors}
+                aria-label="Close split curtain reveal"
+                className="absolute top-4 right-4 z-20 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-3 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+                <span>Close Curtain</span>
+              </button>
+            </>
           )}
         </div>
 
-        {/* Left & Right Split Curtain Doors */}
+        {/* Left & Right Split Curtain Doors (Dark Editorial #0E1016 Doors) */}
         {(['left', 'right'] as const).map((side) => {
           const isLeft = side === 'left';
           return (
             <div
               key={side}
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 bg-[#111216] ${DOOR_TRANSITION} ${
+              className={`pointer-events-none absolute inset-0 bg-[#0E1016] ${DOOR_TRANSITION} ${
                 isLeft
                   ? '[clip-path:inset(0_calc(50%-1px)_0_0)]'
                   : '[clip-path:inset(0_0_0_calc(50%-1px))]'
@@ -275,20 +360,26 @@ export const ContactSection: React.FC = () => {
                   : ''
               }`}
             >
+              {/* Subtle vertical center seam line when doors meet */}
+              <span
+                className={`absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#FF7700]/30 transition-opacity duration-300 ${
+                  doorsOpen ? 'opacity-0' : 'opacity-100'
+                }`}
+              />
+
               <div
                 className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300 ${
                   doorsOpen ? 'opacity-0' : 'opacity-100 delay-500'
                 }`}
               >
-                <p className="max-w-2xl font-display text-[clamp(1.75rem,3.6vw,3rem)] font-semibold leading-[1.15] text-[#F4F1EA] [text-wrap:balance]">
+                <p className="max-w-2xl font-display text-[clamp(1.75rem,3.6vw,3rem)] font-semibold leading-[1.15] text-[#FAF0CA] [text-wrap:balance]">
                   Looking for a designer-developer for your next project or team?
                 </p>
-                <p className="mt-4 font-display text-2xl font-semibold text-[#FF7700]">
+                <span className="mt-5 inline-flex items-center gap-2 rounded-[6px] bg-[#F4D35E] px-5 py-2.5 font-display text-xl font-semibold text-[#002350]">
                   Let’s connect.
-                </p>
+                </span>
               </div>
 
-              {/* Vertical Split Edge Accent & Side Statement */}
               <div
                 className={`absolute inset-y-0 ${
                   isLeft ? 'right-1/2 left-(--door)' : 'right-(--door) left-1/2'
@@ -297,23 +388,22 @@ export const ContactSection: React.FC = () => {
                 <span
                   className={`absolute inset-y-0 ${
                     isLeft ? 'right-0' : 'left-0'
-                  } w-[2px] bg-[#FF7700] transition-opacity duration-300 ${
+                  } w-[3px] bg-[#FF7700] transition-opacity duration-300 ${
                     doorsOpen ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
                 <p
-                  className={`absolute top-1/2 -translate-y-1/2 font-display text-xl font-semibold text-[#F4F1EA] transition-opacity sm:text-3xl ${
-                    isLeft ? 'right-5 text-right' : 'left-5 text-left text-[#FF7700]'
+                  className={`absolute top-1/2 -translate-y-1/2 font-display text-xl font-semibold transition-opacity sm:text-3xl ${
+                    isLeft ? 'right-5 text-right text-[#FAF0CA]' : 'left-5 text-left text-[#FF7700]'
                   } ${doorsOpen ? 'opacity-100 delay-500 duration-500' : 'opacity-0 duration-150'}`}
                 >
-                  {isLeft ? 'Thoughtful Design.' : 'Solid Delivery.'}
+                  {isLeft ? 'I won’t' : 'let you down.'}
                 </p>
               </div>
             </div>
           );
         })}
 
-        {/* Accessible Trigger Overlay on Closed Doors */}
         {!doorsOpen && (
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
             <h2
@@ -325,91 +415,130 @@ export const ContactSection: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenDoors}
-              className="mt-4 min-h-[44px] cursor-pointer rounded-md px-4 py-2 font-display text-2xl font-semibold text-transparent focus-visible:outline-2 focus-visible:outline-[#FF7700]"
+              className="mt-5 min-h-[44px] cursor-pointer rounded-[6px] px-5 py-2.5 font-display text-xl font-semibold text-transparent focus-visible:outline-2 focus-visible:outline-[#F4D35E]"
             >
               Let’s connect.
             </button>
           </div>
         )}
+        </div>
       </div>
 
-      {/* Part B: Interactive Prototype Contact Form & Direct Channels */}
+      {/* Part B: Direct Channels + Modal Trigger */}
       <div className="mx-auto max-w-[1200px] px-5 py-20 lg:px-8 lg:py-24">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* Direct Channels Column */}
-          <div className="flex flex-col justify-between lg:col-span-5">
-            <div>
-              <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">07. Contact</p>
-              <h3 className="mt-2 font-display text-3xl font-semibold text-[#F4F1EA]">
-                Start a Conversation
-              </h3>
-              <p className="mt-4 text-[15px] leading-[1.7] text-[#A1A1AA]">
-                Open to employment opportunities, internship/OJT collaborations, and freelance
-                UI/UX or web development engagements.
-              </p>
+        <div className="grid grid-cols-1 items-end gap-8 rounded-[12px] border border-[#FF7700] bg-[#14161F] p-6 sm:p-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">05. Contact</p>
+            <h3 className="mt-2 font-display text-3xl font-semibold text-[#FAF0CA]">
+              Start a Conversation
+            </h3>
+            <p className="mt-4 text-[15px] leading-[1.7] text-[#B0B3C0]">
+              Open to employment opportunities, internship/OJT collaborations, and freelance UI/UX
+              or web development engagements.
+            </p>
 
-              <div className="mt-8 space-y-4 border-t border-white/[0.08] pt-6">
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  className="flex items-center gap-3 text-sm text-[#F4F1EA] transition-colors hover:text-[#FF7700]"
-                >
-                  <Mail className="size-4 shrink-0 text-[#FF7700]" aria-hidden="true" />
-                  <span className="break-all">{PROFILE.email}</span>
-                </a>
-                <a
-                  href={`tel:${PROFILE.phone.replace(/[^+\d]/g, '')}`}
-                  className="flex items-center gap-3 text-sm text-[#F4F1EA] transition-colors hover:text-[#FF7700]"
-                >
-                  <Phone className="size-4 shrink-0 text-[#FF7700]" aria-hidden="true" />
-                  <span>{PROFILE.phone}</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="mt-8 border-t border-white/[0.08] pt-6">
-              <p className="font-mono text-xs text-[#71717A]">VERIFIED PROFILES</p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                {[
-                  { label: 'LinkedIn', href: PROFILE.links.linkedin },
-                  { label: 'GitHub', href: PROFILE.links.github },
-                  { label: 'Figma', href: PROFILE.links.figma },
-                ].map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/15 bg-[#111216] px-3.5 py-2 text-xs font-medium text-[#F4F1EA] transition-colors hover:border-[#FF7700] hover:text-[#FF7700]"
-                  >
-                    <span>{social.label}</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
+            <div className="mt-6 space-y-3 border-t border-white/10 pt-5">
+              <button
+                type="button"
+                onClick={handleOpenComposer}
+                aria-expanded={composerOpen}
+                aria-haspopup="dialog"
+                className="flex cursor-pointer items-center gap-3 text-left text-sm text-[#FAF0CA] transition-colors hover:text-[#FF7700]"
+              >
+                <Mail className="size-4 shrink-0 text-[#FF7700]" aria-hidden="true" />
+                <span className="break-all underline decoration-[#FF7700]/60 underline-offset-4">
+                  {PROFILE.email}
+                </span>
+              </button>
+              <a
+                href={`tel:${PROFILE.phone.replace(/[^+\d]/g, '')}`}
+                className="flex items-center gap-3 text-sm text-[#FAF0CA] transition-colors hover:text-[#FF7700]"
+              >
+                <Phone className="size-4 shrink-0 text-[#FF7700]" aria-hidden="true" />
+                <span>{PROFILE.phone}</span>
+              </a>
             </div>
           </div>
 
-          {/* Interactive Prototype Form Column */}
-          <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="rounded-xl border border-white/10 bg-[#111216] p-6 sm:p-8"
-            >
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
-                <h4 className="font-display text-xl font-semibold text-[#F4F1EA]">
-                  Send a Message
-                </h4>
-                <span className="font-mono text-[11px] text-[#F4D35E]">
+          <div className="border-t border-white/10 pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <p className="font-mono text-xs text-[#787C8C]">VERIFIED PROFILES &amp; INQUIRY</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {[
+                { label: 'LinkedIn', href: PROFILE.links.linkedin },
+                { label: 'GitHub', href: PROFILE.links.github },
+                { label: 'Figma', href: PROFILE.links.figma },
+              ].map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#0E1016] px-3.5 py-2 text-xs font-semibold text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white"
+                >
+                  <span>{social.label}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </a>
+              ))}
+              <button
+                type="button"
+                onClick={handleOpenComposer}
+                aria-expanded={composerOpen}
+                aria-haspopup="dialog"
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#F4D35E] px-4 py-2 text-xs font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:text-white"
+              >
+                <Mail className="size-3.5" aria-hidden="true" />
+                <span>Email Me</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Message Composer Popup Modal */}
+      {composerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Message composer"
+          onClick={() => setComposerOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleSubmit}
+            noValidate
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.65)]"
+          >
+            <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-5 text-[#002350]">
+              <div className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="flex gap-[5px]">
+                  <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+                  <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+                  <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+                </span>
+                <span className="font-mono text-xs font-semibold">MESSAGE-COMPOSER.FORM</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="hidden font-mono text-[11px] font-semibold text-[#002350]/80 sm:inline">
                   Simulated Prototype Form
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setComposerOpen(false)}
+                  aria-label="Close message composer"
+                  className="inline-flex size-[28px] cursor-pointer items-center justify-center rounded-[5px] border border-[#002350] bg-[#FAF0CA] text-[#002350] hover:bg-[#FF7700] hover:border-[#FF7700] hover:text-white"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
               </div>
+            </div>
 
+            <div className="p-6 sm:p-8">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-[#A1A1AA]"
+                    className="block text-xs font-medium text-[#B0B3C0]"
                   >
                     Name
                   </label>
@@ -420,14 +549,14 @@ export const ContactSection: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="mt-2 h-11 w-full rounded-md border border-white/15 bg-[#181920] px-3.5 text-sm text-[#F4F1EA] placeholder:text-[#71717A] focus:border-[#FF7700] focus:outline-none"
+                    className="mt-2 h-11 w-full rounded-[6px] border border-white/15 bg-[#07070A] px-3.5 text-sm text-[#FAF0CA] placeholder:text-[#787C8C] focus:border-[#FF7700] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-[#A1A1AA]"
+                    className="block text-xs font-medium text-[#B0B3C0]"
                   >
                     Email
                   </label>
@@ -438,7 +567,7 @@ export const ContactSection: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="mt-2 h-11 w-full rounded-md border border-white/15 bg-[#181920] px-3.5 text-sm text-[#F4F1EA] placeholder:text-[#71717A] focus:border-[#FF7700] focus:outline-none"
+                    className="mt-2 h-11 w-full rounded-[6px] border border-white/15 bg-[#07070A] px-3.5 text-sm text-[#FAF0CA] placeholder:text-[#787C8C] focus:border-[#FF7700] focus:outline-none"
                   />
                 </div>
               </div>
@@ -446,7 +575,7 @@ export const ContactSection: React.FC = () => {
               <div className="mt-5">
                 <label
                   htmlFor="contact-subject"
-                  className="block text-xs font-medium text-[#A1A1AA]"
+                  className="block text-xs font-medium text-[#B0B3C0]"
                 >
                   Subject
                 </label>
@@ -457,14 +586,14 @@ export const ContactSection: React.FC = () => {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Employment inquiry, UI/UX project, or collaboration"
-                  className="mt-2 h-11 w-full rounded-md border border-white/15 bg-[#181920] px-3.5 text-sm text-[#F4F1EA] placeholder:text-[#71717A] focus:border-[#FF7700] focus:outline-none"
+                  className="mt-2 h-11 w-full rounded-[6px] border border-white/15 bg-[#07070A] px-3.5 text-sm text-[#FAF0CA] placeholder:text-[#787C8C] focus:border-[#FF7700] focus:outline-none"
                 />
               </div>
 
               <div className="mt-5">
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#A1A1AA]"
+                  className="block text-xs font-medium text-[#B0B3C0]"
                 >
                   Message
                 </label>
@@ -475,7 +604,7 @@ export const ContactSection: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Share details about the role, project scope, or timeline..."
-                  className="mt-2 w-full rounded-md border border-white/15 bg-[#181920] p-3.5 text-sm text-[#F4F1EA] placeholder:text-[#71717A] focus:border-[#FF7700] focus:outline-none"
+                  className="mt-2 w-full rounded-[6px] border border-white/15 bg-[#07070A] p-3.5 text-sm text-[#FAF0CA] placeholder:text-[#787C8C] focus:border-[#FF7700] focus:outline-none"
                 />
               </div>
 
@@ -488,16 +617,17 @@ export const ContactSection: React.FC = () => {
               {submittedPreview && (
                 <div
                   role="status"
-                  className="mt-5 rounded-lg border border-[#F4D35E]/40 bg-[#181920] p-4 text-xs text-[#F4F1EA]"
+                  className="mt-5 rounded-[6px] border border-[#F4D35E]/50 bg-[#07070A] p-4 text-xs text-[#FAF0CA]"
                 >
                   <p className="flex items-center gap-2 font-semibold text-[#F4D35E]">
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                     <span>Prototype Submission Simulated</span>
                   </p>
-                  <p className="mt-1.5 leading-relaxed text-[#A1A1AA]">
-                    Captured inquiry from <strong className="text-[#F4F1EA]">{submittedPreview.name}</strong> (
-                    {submittedPreview.email}) regarding “{submittedPreview.subject}”. No live
-                    email was dispatched during this SDLC Phase 5 prototype demonstration—for real
+                  <p className="mt-1.5 leading-relaxed text-[#B0B3C0]">
+                    Captured inquiry from{' '}
+                    <strong className="text-[#FAF0CA]">{submittedPreview.name}</strong> (
+                    {submittedPreview.email}) regarding “{submittedPreview.subject}”. No live email
+                    was dispatched during this SDLC Phase 5 prototype demonstration—for real
                     correspondence, please email{' '}
                     <a
                       href={`mailto:${PROFILE.email}`}
@@ -511,22 +641,22 @@ export const ContactSection: React.FC = () => {
               )}
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="font-mono text-[11px] text-[#71717A]">
+                <p className="font-mono text-[11px] text-[#787C8C]">
                   Prototype note: simulates form feedback locally without a backend.
                 </p>
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md bg-[#FF7700] px-6 py-3 text-sm font-semibold text-[#09090B] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F4D35E] focus-visible:outline-2 focus-visible:outline-[#F4D35E]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] bg-[#F4D35E] px-6 py-2.5 text-sm font-semibold text-[#002350] whitespace-nowrap shrink-0 transition-colors hover:bg-[#FF7700] hover:text-white focus-visible:outline-2 focus-visible:outline-[#F4D35E]"
                 >
                   <Send className="size-4" aria-hidden="true" />
                   <span>Send Message</span>
                 </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
-      </div>
+      )}
     </section>
   );
 };

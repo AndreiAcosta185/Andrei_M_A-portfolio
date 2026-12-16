@@ -1,18 +1,38 @@
-import heroWorkspaceImg from '../assets/images/hero_editorial_workspace_1797323435170.jpg';
-import portraitEditorialImg from '../assets/images/portrait_andrei_editorial_1797323435533.jpg';
-import citrackerImg from '../assets/images/project_citracker_showcase_1797323436186.jpg';
-import postureVestImg from '../assets/images/project_posture_vest_1797323436537.jpg';
-import citInventoryImg from '../assets/images/project_cit_inventory_1797323437678.jpg';
-import bulsuRedesignImg from '../assets/images/project_bulsu_redesign_1797323437041.jpg';
-
 export const PORTFOLIO_ASSETS = {
-  heroWorkspace: heroWorkspaceImg,
-  portraitEditorial: portraitEditorialImg,
-  citracker: citrackerImg,
-  postureVest: postureVestImg,
-  citInventory: citInventoryImg,
-  bulsuRedesign: bulsuRedesignImg,
+  portraitMain: '/assets/aistudio/07_About_Portrait_1__main_80026b0a.png',
+  portraitCasualOne: '/assets/aistudio/08_About_Portrait_2_ce6afbec.jpg',
+  portraitCasualTwo: '/assets/aistudio/09_About_Portrait_3_1cfabd2a.jpg',
+  citrackerCover: '/assets/aistudio/01_CiTracker_App__cover_e1af456d.jpg',
+  shallowSleepCover: '/assets/aistudio/02_Shallow_Sleep_Game__cover_hospital_room_ca618d42.jpg',
+  shallowSleepLobby: '/assets/aistudio/03_Shallow_Sleep_Game__gallery_hospital_lobby_3f353ad6.jpg',
+  shallowSleepDoctor: '/assets/aistudio/04_Shallow_Sleep_Game__gallery_doctor_sprite_5fe04715.jpg',
+  shallowSleepDoll: '/assets/aistudio/05_Shallow_Sleep_Game__gallery_doll_sprite_c20caac6.jpg',
+  ojtPortfolioCover: '/assets/aistudio/06_OJT_Portfolio_Website__cover_e01437fe.jpg',
 };
+
+export const ABOUT_PORTRAITS = [
+  {
+    id: 'formal',
+    label: '01 · Formal',
+    src: PORTFOLIO_ASSETS.portraitMain,
+    alt: 'Portrait of Andrei Acosta',
+    isCutout: true,
+  },
+  {
+    id: 'casual-1',
+    label: '02 · Studio',
+    src: PORTFOLIO_ASSETS.portraitCasualOne,
+    alt: 'Portrait of Andrei Acosta',
+    isCutout: false,
+  },
+  {
+    id: 'casual-2',
+    label: '03 · Casual',
+    src: PORTFOLIO_ASSETS.portraitCasualTwo,
+    alt: 'Portrait of Andrei Acosta',
+    isCutout: false,
+  },
+];
 
 export const PROFILE = {
   name: 'Andrei Acosta',
@@ -111,6 +131,15 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 export type ProjectTier = 'primary' | 'secondary';
 export type ProjectFilter = 'all' | 'primary' | 'ui-ux' | 'systems';
 
+export interface ProjectGalleryItem {
+  id: string;
+  label: string;
+  src: string;
+  alt: string;
+  fit: 'cover' | 'contain';
+  bgClass?: string;
+}
+
 export interface ProjectItem {
   id: string;
   file: string;
@@ -127,6 +156,13 @@ export interface ProjectItem {
   image?: {
     src: string;
     alt: string;
+    fit?: 'cover' | 'contain';
+  };
+  gallery?: ProjectGalleryItem[];
+  placeholderMeta?: {
+    code: string;
+    label: string;
+    specs: string[];
   };
   customVisual?: 'amplified-cit' | 'auth-ui';
   caseStudyId?: 'citracker' | 'posture-vest';
@@ -143,7 +179,7 @@ export const PROJECTS: ProjectItem[] = [
     tier: 'primary',
     category: 'Primary Case Study · Mobile & Full-Stack Thesis',
     filterGroups: ['all', 'primary', 'ui-ux', 'systems'],
-    role: 'UI/UX Designer, Front-End & Back-End Developer, Database & QA',
+    role: 'UI Designer, Android Developer, Back-End, Database & QA',
     year: '2025–2026',
     description:
       'A capstone Android application enabling students to join classes, log attendance via QR or NFC, submit academic concerns, and monitor grade breakdowns in real time.',
@@ -154,8 +190,9 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ['Android', 'UI/UX Design', 'QR & NFC', 'Database Management', 'Thesis'],
     image: {
-      src: PORTFOLIO_ASSETS.citracker,
-      alt: 'CiTracker mobile interface showcasing classroom attendance QR card and student dashboard on dark slate',
+      src: PORTFOLIO_ASSETS.citrackerCover,
+      alt: 'CiTracker app screens: the sign-in page and the student home dashboard',
+      fit: 'contain',
     },
     caseStudyId: 'citracker',
     externalLinks: [{ label: 'Thesis Documentation', href: PROFILE.links.thesisDoc }],
@@ -179,12 +216,103 @@ export const PROJECTS: ProjectItem[] = [
       'Documented user feedback, alignment issues, and design iteration improvements',
     ],
     tags: ['Product Design', 'Ergonomics', 'Usability Testing', 'Evaluation'],
-    image: {
-      src: PORTFOLIO_ASSETS.postureVest,
-      alt: 'Smart Posture-Assisting Vest prototype mounted on a tailored dark dress form',
+    placeholderMeta: {
+      code: 'ERGONOMIC WEARABLE STUDY',
+      label: 'Smart Posture-Assisting Vest Documentation',
+      specs: [
+        'Ergonomic Garment Pattern',
+        'Testing Protocol',
+        'Usability Evaluation',
+      ],
     },
     caseStudyId: 'posture-vest',
-    note: 'Full Case Study Available',
+    note: 'Full Case Study Available — Photo placeholder retained until prototype photography is supplied',
+  },
+  {
+    id: 'shallow-sleep',
+    file: 'shallow-sleep.art',
+    title: 'Shallow Sleep Game',
+    subtitle: 'Pixel-Art Environments & Character Sprite Assets',
+    tier: 'secondary',
+    category: 'Game Art & Pixel Asset Design',
+    filterGroups: ['all', 'ui-ux'],
+    role: 'Sprite Designer & Environment Pixel Artist',
+    year: '2025',
+    description:
+      'Original pixel-art environments and horror character sprites created for Shallow Sleep, featuring atmospheric hospital interiors and eerie NPC/creature designs.',
+    highlights: [
+      'Designed moody hospital room and reception lobby pixel-art scene backgrounds',
+      'Illustrated distinct character sprites including the many-eyed doctor and button-eyed doll',
+      'Maintained crisp silhouette readability and consistent 2D lighting across game scenes',
+    ],
+    tags: ['Pixel Art', 'Sprite Design', 'Game Backgrounds', 'Character Art'],
+    image: {
+      src: PORTFOLIO_ASSETS.shallowSleepCover,
+      alt: 'Shallow Sleep background: a hospital room with a bed, monitor and curtained window',
+      fit: 'contain',
+    },
+    gallery: [
+      {
+        id: 'hospital-room',
+        label: 'Hospital Room (Cover)',
+        src: PORTFOLIO_ASSETS.shallowSleepCover,
+        alt: 'Shallow Sleep background: a hospital room with a bed, monitor and curtained window',
+        fit: 'contain',
+        bgClass: 'bg-black',
+      },
+      {
+        id: 'hospital-lobby',
+        label: 'Hospital Lobby',
+        src: PORTFOLIO_ASSETS.shallowSleepLobby,
+        alt: 'Hospital lobby background with a reception desk, vending machine and elevator',
+        fit: 'contain',
+        bgClass: 'bg-black',
+      },
+      {
+        id: 'doctor-sprite',
+        label: 'Doctor Sprite',
+        src: PORTFOLIO_ASSETS.shallowSleepDoctor,
+        alt: 'Character sprite: a many-eyed doctor creature in a bloodied lab coat',
+        fit: 'contain',
+        bgClass: 'bg-black',
+      },
+      {
+        id: 'doll-sprite',
+        label: 'Doll Sprite',
+        src: PORTFOLIO_ASSETS.shallowSleepDoll,
+        alt: 'Character sprite: a doll-like girl with button eyes and a stitched mouth',
+        fit: 'contain',
+        bgClass: 'bg-black',
+      },
+    ],
+    note: '4 real pixel-art backgrounds & sprites viewable in Project Details',
+  },
+  {
+    id: 'ojt-portfolio',
+    file: 'ojt-portfolio.tsx',
+    title: 'OJT Portfolio Website',
+    subtitle: 'Interactive Retro-Desktop Web Portfolio',
+    tier: 'secondary',
+    category: 'Front-End Development & UI/UX',
+    filterGroups: ['all', 'ui-ux', 'systems'],
+    role: 'UI/UX Designer, Front-End Developer',
+    year: '2025–2026',
+    description:
+      'Personal web portfolio engineered with React, TypeScript, Vite, and Tailwind CSS, featuring draggable desktop windows, a scroll-fanned project deck, pixel-grid cursor bursts, and split-curtain contact interactions.',
+    highlights: [
+      'Custom interaction choreography with zero external animation dependencies',
+      'Responsive retro-desktop cards paired with accessible keyboard navigation',
+    ],
+    tags: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
+    image: {
+      src: PORTFOLIO_ASSETS.ojtPortfolioCover,
+      alt: 'The portfolio\'s opening screen: the "AA, open for internships!" card',
+      fit: 'contain',
+    },
+    externalLinks: [
+      { label: 'Live Portfolio', href: PROFILE.links.existingPortfolio },
+      { label: 'Source Repository', href: PROFILE.links.portfolioRepo },
+    ],
   },
   {
     id: 'cit-inventory',
@@ -203,13 +331,19 @@ export const PROJECTS: ProjectItem[] = [
       'Designed role-aware views for lab custodians and student borrowers',
     ],
     tags: ['Figma', 'Information Architecture', 'Inventory System', 'UI Design'],
-    image: {
-      src: PORTFOLIO_ASSETS.citInventory,
-      alt: 'CIT Laboratory Inventory System dashboard interface presented on a dark workstation laptop',
+    placeholderMeta: {
+      code: 'INVENTORY WORKFLOW PROTOTYPE',
+      label: 'CIT Lab Equipment Tracking Screens',
+      specs: [
+        'Tool Checkout Logs',
+        'Custodian Dashboard',
+        'Live Figma Prototype Linked',
+      ],
     },
     externalLinks: [
       { label: 'Interactive Figma Prototype', href: PROFILE.links.inventoryFigmaProto },
     ],
+    note: 'Neutral placeholder shown — inspect interactive prototype via link',
   },
   {
     id: 'amplified-cit',
@@ -229,7 +363,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     tags: ['Visual Design', 'Brand System', 'Canva', 'Figma'],
     customVisual: 'amplified-cit',
-    note: 'Placeholder visual preview — final org media pending',
+    note: 'Neutral visual placeholder — final organization media pending',
   },
   {
     id: 'bulsu-redesign',
@@ -248,10 +382,16 @@ export const PROJECTS: ProjectItem[] = [
       'Editorial typography paired with high-contrast accessible navigation',
     ],
     tags: ['Web Design', 'UX Restructuring', 'Responsive Design', 'Figma'],
-    image: {
-      src: PORTFOLIO_ASSETS.bulsuRedesign,
-      alt: 'BulSU Website Redesign concept displayed on a dark architectural studio monitor',
+    placeholderMeta: {
+      code: 'WEB REDESIGN CONCEPT',
+      label: 'Bulacan State University Academic Portal',
+      specs: [
+        'Student Portal IA',
+        'High-Contrast Navigation',
+        'Responsive Wireframes',
+      ],
     },
+    note: 'Neutral placeholder shown — redesign screens pending export',
   },
   {
     id: 'login-registration-ui',
@@ -291,8 +431,8 @@ export interface CaseStudyData {
   discipline: string;
   timeline: string;
   roleSummary: string;
-  heroImage: string;
-  heroAlt: string;
+  heroImage?: string;
+  heroAlt?: string;
   scopeBoundaryNote?: string;
   quickFacts: { label: string; value: string }[];
   sections: CaseStudySectionBlock[];
@@ -307,8 +447,8 @@ export const CASE_STUDIES: Record<'citracker' | 'posture-vest', CaseStudyData> =
     timeline: 'A.Y. 2025–2026',
     roleSummary:
       'UI/UX Designer, Front-End Developer, Basic Back-End Developer, Database Management, Testing, Documentation & Team Coordination',
-    heroImage: PORTFOLIO_ASSETS.citracker,
-    heroAlt: 'CiTracker Android application showing attendance QR pass and class performance overview',
+    heroImage: PORTFOLIO_ASSETS.citrackerCover,
+    heroAlt: 'CiTracker app screens: the sign-in page and the student home dashboard',
     quickFacts: [
       { label: 'Platform', value: 'Android Mobile Application' },
       { label: 'Core Mechanisms', value: 'QR Code & NFC Attendance' },
@@ -451,8 +591,8 @@ export const CASE_STUDIES: Record<'citracker' | 'posture-vest', CaseStudyData> =
     timeline: '2025',
     roleSummary:
       'Vest Form-Factor Design, Ergonomic Considerations, Testing Methodology, User Evaluation & Documentation',
-    heroImage: PORTFOLIO_ASSETS.postureVest,
-    heroAlt: 'Smart Posture-Assisting Vest prototype mounted on a dark linen dress form',
+    heroImage: undefined,
+    heroAlt: 'Smart Posture-Assisting Vest ergonomic case study neutral placeholder',
     scopeBoundaryNote:
       'Role Scope Clarification: My responsibilities focused exclusively on ergonomic vest design, wearable structure, user testing methodology, and evaluation—not electrical components, circuit design, hardware engineering, electronics integration, or firmware development.',
     quickFacts: [

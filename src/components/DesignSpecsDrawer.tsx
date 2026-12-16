@@ -34,27 +34,34 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
       aria-modal="true"
       aria-label="SDLC Phase 5 Design System and Animation Specifications"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/88 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#07070A]/88 p-4 backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#FF7700]/45 bg-[#111216] shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_rgba(255,119,0,0.55)]"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#09090B] px-6 py-4">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.06em] text-[#FF7700]">
-              SDLC PHASE 5 REFERENCE
-            </p>
-            <h2 className="mt-0.5 font-display text-xl font-semibold text-[#F4F1EA]">
-              Design System, Animation Inventory &amp; Validation
-            </h2>
+        <div className="flex items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-6 py-3.5 text-[#002350]">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="hidden gap-[5px] sm:flex">
+              <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+              <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+              <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
+            </span>
+            <div>
+              <p className="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#002350]/75">
+                SDLC PHASE 5 REFERENCE
+              </p>
+              <h2 className="font-display text-lg font-semibold text-[#002350] sm:text-xl">
+                Design System, Animation Inventory &amp; Validation
+              </h2>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close specifications"
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-white/15 text-[#F4F1EA] hover:border-[#FF7700] hover:text-[#FF7700]"
+            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[5px] border border-[#002350] bg-[#FAF0CA] text-[#002350] hover:bg-[#FF7700] hover:border-[#FF7700] hover:text-white"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -64,7 +71,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
         <div
           role="tablist"
           aria-label="Specification categories"
-          className="flex flex-wrap gap-2 border-b border-white/[0.08] bg-[#181920] px-6 py-3"
+          className="flex flex-wrap gap-2 border-b border-white/10 bg-[#0E1016] px-6 py-3"
         >
           {(
             [
@@ -80,10 +87,10 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
               role="tab"
               aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
-              className={`min-h-[36px] cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[36px] cursor-pointer rounded-[5px] px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 tab === item.id
-                  ? 'bg-[#FF7700] text-[#09090B]'
-                  : 'text-[#A1A1AA] hover:bg-white/5 hover:text-[#F4F1EA]'
+                  ? 'bg-[#F4D35E] text-[#002350]'
+                  : 'text-[#B0B3C0] hover:bg-white/5 hover:text-[#FAF0CA]'
               }`}
             >
               {item.label}
@@ -103,10 +110,10 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
                   {COLOR_TOKENS.map((t) => (
                     <div
                       key={t.variable}
-                      className="rounded-lg border border-white/10 bg-[#181920] p-3.5"
+                      className="rounded-[6px] border border-white/10 bg-[#181920] p-3.5"
                     >
                       <div
-                        className="h-10 w-full rounded border border-white/10"
+                        className="h-10 w-full rounded-[2px] border border-white/10"
                         style={{ backgroundColor: t.hex }}
                       />
                       <div className="mt-3 flex items-center justify-between gap-2">
@@ -140,7 +147,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
                 <h3 className="font-display text-lg font-semibold text-[#F4F1EA]">
                   Typography Scale (Fraunces + Plus Jakarta Sans + JetBrains Mono)
                 </h3>
-                <div className="mt-3 overflow-x-auto rounded-lg border border-white/10">
+                <div className="mt-3 overflow-x-auto rounded-[6px] border border-white/10">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-white/10 bg-[#181920] font-mono text-[11px] text-[#A1A1AA]">
                       <tr>
@@ -176,7 +183,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
                   {SPACING_TOKENS.map((s) => (
                     <div
                       key={s.token}
-                      className="rounded-lg border border-white/[0.08] bg-[#181920] p-3.5 text-xs"
+                      className="rounded-[6px] border border-white/[0.08] bg-[#181920] p-3.5 text-xs"
                     >
                       <p className="font-semibold text-[#F4F1EA]">{s.token}</p>
                       <p className="mt-1 font-mono text-[11px] text-[#A1A1AA]">
@@ -201,7 +208,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
                 </span>{' '}
                 and preserved across the prototype.
               </p>
-              <div className="mt-4 overflow-x-auto rounded-lg border border-white/10">
+              <div className="mt-4 overflow-x-auto rounded-[6px] border border-white/10">
                 <table className="w-full min-w-[760px] text-left text-xs">
                   <thead className="border-b border-white/10 bg-[#181920] font-mono text-[11px] text-[#A1A1AA]">
                     <tr>
@@ -245,7 +252,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
               {RESPONSIVE_BEHAVIOR.map((bp) => (
                 <div
                   key={bp.breakpoint}
-                  className="rounded-lg border border-white/10 bg-[#181920] p-5"
+                  className="rounded-[6px] border border-white/10 bg-[#181920] p-5"
                 >
                   <h3 className="font-display text-lg font-semibold text-[#F4D35E]">
                     {bp.breakpoint}
@@ -261,7 +268,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
               {VALIDATION_CHECKLIST.map((group) => (
                 <div
                   key={group.category}
-                  className="rounded-lg border border-white/10 bg-[#181920] p-5"
+                  className="rounded-[6px] border border-white/10 bg-[#181920] p-5"
                 >
                   <h3 className="font-display text-lg font-semibold text-[#FF7700]">
                     {group.category}

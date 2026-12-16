@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { PORTFOLIO_ASSETS, PROFILE } from '../data/portfolioData';
+import { ABOUT_PORTRAITS, PROFILE } from '../data/portfolioData';
 import { useDesktopPointerEnabled, useDraggableWindow } from './PreservedEffects';
+import { ScrollTypewriter } from './ScrollTypewriter';
 
 interface WindowManagerContextValue {
   enabled: boolean;
@@ -53,42 +54,49 @@ const EditorialWindow: React.FC<EditorialWindowProps> = ({
         ...(drag.style ?? {}),
         zIndex: ctx?.zIndexOf(title),
       }}
-      className={`overflow-hidden rounded-xl border bg-[#181920] [rotate:var(--card-rotate,0deg)] transition-[translate,box-shadow,border-color] duration-200 ease-out motion-reduce:transition-none ${
-        isAccent ? 'border-[#FF7700]/45' : 'border-white/10 hover:border-[#FF7700]/40'
-      } ${
+      className={`overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] [rotate:var(--card-rotate,0deg)] transition-[translate,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_rgba(255,119,0,0.72)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
         drag.isDragging
-          ? 'border-[#FF7700] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.85)]'
-          : 'shadow-[0_12px_32px_-16px_rgba(0,0,0,0.7)]'
+          ? 'shadow-[9px_9px_0px_0px_rgba(255,119,0,0.85)]!'
+          : 'shadow-[5px_5px_0px_0px_rgba(255,119,0,0.55)]'
       } ${className}`}
     >
-      {/* Draggable Window Title Bar */}
+      {/* Preserved 3-Dot Retro-Desktop Title Bar */}
       <div
         {...drag.handleProps}
-        className={`flex h-10 items-center justify-between border-b px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
+        className={`flex h-[42px] items-center justify-between gap-3 border-b border-[#FF7700] px-4 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset ${
           isAccent
-            ? 'border-[#FF7700]/30 bg-[#1E1A16] focus-visible:ring-[#FF7700]'
-            : 'border-white/[0.08] bg-[#111216] focus-visible:ring-[#F4D35E]'
+            ? 'bg-[#002350] text-[#FAF0CA] focus-visible:ring-[#FAF0CA]'
+            : 'bg-[#F4D35E] text-[#002350] focus-visible:ring-[#002350]'
         }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span aria-hidden="true" className="flex shrink-0 gap-1.5">
-            <span className="size-2.5 rounded-full border border-white/25 bg-[#FF7700]/80" />
-            <span className="size-2.5 rounded-full border border-white/25 bg-[#F4D35E]/75" />
-            <span className="size-2.5 rounded-full border border-white/25 bg-white/20" />
+        <div className="flex items-center gap-3 min-w-0">
+          <span aria-hidden="true" className="flex shrink-0 gap-[6px]">
+            {[0, 1, 2].map((dot) => (
+              <span
+                key={dot}
+                className={`size-[12px] rounded-full border-2 bg-[#FAF0CA] ${
+                  isAccent ? 'border-[#FAF0CA]' : 'border-[#002350]'
+                }`}
+              />
+            ))}
           </span>
-          <span className="truncate font-mono text-[11px] font-medium tracking-[0.06em] text-[#A1A1AA]">
+          <span className="truncate font-mono text-xs font-semibold tracking-[1.2px] uppercase">
             {title}
           </span>
         </div>
 
         {ctx?.enabled && (
-          <span className="font-mono text-[10px] text-[#71717A] hidden sm:inline">
+          <span
+            className={`font-mono text-[10px] hidden sm:inline ${
+              isAccent ? 'text-[#FAF0CA]/75' : 'text-[#002350]/75'
+            }`}
+          >
             Drag
           </span>
         )}
       </div>
 
-      <div className={flush ? '' : 'p-6 sm:p-7'}>{children}</div>
+      <div className={flush ? '' : 'px-5 py-6 sm:px-7'}>{children}</div>
     </article>
   );
 };
@@ -100,6 +108,9 @@ export const AboutSection: React.FC = () => {
   const [zMap, setZMap] = useState<Record<string, number>>({});
   const [movedMap, setMovedMap] = useState<Record<string, boolean>>({});
   const [resetToken, setResetToken] = useState(0);
+  const [portraitIndex, setPortraitIndex] = useState(0);
+
+  const activePortrait = ABOUT_PORTRAITS[portraitIndex] ?? ABOUT_PORTRAITS[0];
 
   const bringToFront = useCallback((id: string) => {
     setZMap((prev) => (prev[id] === topZRef.current ? prev : { ...prev, [id]: ++topZRef.current }));
@@ -129,18 +140,24 @@ export const AboutSection: React.FC = () => {
         ref={sectionRef}
         id="about"
         aria-labelledby="about-heading"
-        className="relative z-10 border-b border-white/[0.08] bg-[#111216] py-20 lg:py-28"
+        className="relative z-10 border-b border-[#FF7700] bg-[#0E1016] py-24 lg:py-28"
       >
         <div className="mx-auto max-w-[1200px] px-5 lg:px-8">
           {/* Editorial Section Header */}
           <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">01. About</p>
+              <p className="font-mono text-xs tracking-[0.08em] text-[#FF7700]">
+                <ScrollTypewriter text="01. About" startRatio={0.96} endRatio={0.72} />
+              </p>
               <h2
                 id="about-heading"
-                className="mt-2 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#F4F1EA]"
+                className="mt-2 font-display text-[clamp(1.9rem,3.4vw,3rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-[#FAF0CA]"
               >
-                Design craft grounded in engineering discipline.
+                <ScrollTypewriter
+                  segments={[{ text: 'About ' }, { text: 'Me', className: 'text-[#FF7700]' }]}
+                  startRatio={0.96}
+                  endRatio={0.64}
+                />
               </h2>
             </div>
 
@@ -148,127 +165,188 @@ export const AboutSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setResetToken((t) => t + 1)}
-                className="inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-md border border-[#FF7700]/60 bg-[#181920] px-3.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-[#09090B]"
+                className="inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-3.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 <span>Reset windows</span>
               </button>
             ) : (
               desktopEnabled && (
-                <p className="font-mono text-xs text-[#71717A]">
-                  Interactive desktop — drag window bars or double-click to reset
+                <p className="font-mono text-xs text-[#B0B3C0]">
+                  psst — you can drag these windows around ↗
                 </p>
               )
             )}
           </div>
 
-          {/* Asymmetric Draggable Editorial Windows Grid */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12 lg:gap-7">
-            {/* Left / Primary Editorial Narrative */}
-            <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-7">
-              <EditorialWindow title="about-andrei.md" className="order-2 lg:order-none">
-                <p className="font-mono text-xs text-[#FF7700]">Philosophy &amp; Approach</p>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-[#F4F1EA] lg:text-3xl">
-                  Solving real problems with clarity, restraint, and playable craft.
+          {/* Preserved Asymmetric Draggable Retro-Desktop Windows */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-start lg:grid-cols-12 lg:gap-8">
+            <div className="contents lg:col-span-8 lg:flex lg:flex-col lg:gap-8 lg:pt-2">
+              <EditorialWindow title="about-me.txt" className="order-2 lg:order-none lg:mr-[4%]">
+                <p className="font-mono text-xs font-medium text-[#F4D35E]">
+                  <ScrollTypewriter text="Hi, I’m" startRatio={0.96} endRatio={0.72} />
+                </p>
+                <h3 className="mt-1 font-display text-3xl font-semibold text-[#FF7700] lg:text-4xl">
+                  <ScrollTypewriter text="Andrei Acosta" startRatio={0.96} endRatio={0.65} />
                 </h3>
-                <div className="mt-4 space-y-4 text-[15px] leading-[1.7] text-[#A1A1AA]">
+                <div className="mt-4 space-y-3.5 text-[15px] leading-[1.7] text-[#B0B3C0]">
                   <p>
-                    I’m Andrei Acosta, a UI/UX designer and developer pursuing a{' '}
-                    <span className="text-[#F4F1EA]">
-                      Bachelor of Industrial Technology major in Computer Technology
-                    </span>{' '}
-                    at Bulacan State University. I enjoy bridging design thinking with hands-on
-                    front-end and full-stack implementation so interfaces feel intentional both on
-                    the canvas and in the browser.
+                    <ScrollTypewriter
+                      text="I’m a UI/UX designer and developer pursuing a Bachelor of Industrial Technology major in Computer Technology at Bulacan State University. I enjoy learning by creating—bridging thoughtful interface design with front-end and full-stack engineering."
+                      startRatio={0.97}
+                      endRatio={0.54}
+                    />
                   </p>
                   <p>
-                    My problem-solving approach begins with observing friction in everyday systems—like
-                    manual classroom roll calls, laboratory equipment logs, or campus portals—then
-                    simplifying flows through wireframing, interactive prototyping, and iterative
-                    usability evaluation.
+                    <ScrollTypewriter
+                      text="My problem-solving approach starts with observing real user friction—such as manual attendance roll calls or laboratory equipment tracking—and crafting clean, intuitive, and enjoyable digital experiences."
+                      startRatio={0.97}
+                      endRatio={0.52}
+                    />
                   </p>
                 </div>
               </EditorialWindow>
 
-              <div className="contents lg:grid lg:grid-cols-2 lg:gap-7">
-                <EditorialWindow title="education.txt" className="order-3 lg:order-none">
-                  <p className="font-mono text-xs text-[#F4D35E]">Educational Background</p>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#F4F1EA]">
-                    Bulacan State University
+              <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-7">
+                <EditorialWindow title="education" className="order-3 lg:order-none">
+                  <h3 className="font-display text-xl font-semibold text-[#FF7700]">
+                    <ScrollTypewriter text="Academic Background" startRatio={0.97} endRatio={0.64} />
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                    {PROFILE.education.degree}
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#FAF0CA]/90">
+                    <ScrollTypewriter
+                      text={`${PROFILE.education.degree} — ${PROFILE.education.institution}.`}
+                      startRatio={0.97}
+                      endRatio={0.56}
+                    />
                   </p>
-                  <p className="mt-3 font-mono text-xs text-[#71717A]">
-                    College of Industrial Technology · Expected {PROFILE.education.expectedGraduation}
+                  <p className="mt-3 font-mono text-xs font-medium text-[#F4D35E]">
+                    <ScrollTypewriter
+                      text={`Expected Graduation: ${PROFILE.education.expectedGraduation}`}
+                      startRatio={0.97}
+                      endRatio={0.58}
+                    />
                   </p>
                 </EditorialWindow>
 
                 <EditorialWindow
-                  title="career-direction.json"
+                  title="career-direction"
                   variant="accent"
-                  className="order-4 lg:order-none lg:[--card-rotate:0.6deg]"
+                  className="order-4 lg:order-none lg:mt-6 lg:[--card-rotate:1deg]"
                 >
-                  <p className="font-mono text-xs text-[#FF7700]">Career Direction</p>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#F4F1EA]">
-                    Employment &amp; Freelance
+                  <h3 className="font-display text-xl font-semibold text-[#FF7700]">
+                    <ScrollTypewriter text="Employment & Freelance" startRatio={0.97} endRatio={0.64} />
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-                    {PROFILE.careerDirection}
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#B0B3C0]">
+                    <ScrollTypewriter
+                      text={PROFILE.careerDirection}
+                      startRatio={0.97}
+                      endRatio={0.56}
+                    />
                   </p>
-                  <p className="mt-3 font-mono text-xs text-[#F4D35E]">
-                    {PROFILE.locationPreferences}
+                  <p className="mt-3 font-mono text-xs font-semibold text-[#F4D35E]">
+                    <ScrollTypewriter
+                      text={PROFILE.locationPreferences}
+                      startRatio={0.97}
+                      endRatio={0.58}
+                    />
                   </p>
                 </EditorialWindow>
               </div>
             </div>
 
-            {/* Right / Portrait & Technical Interests */}
-            <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:gap-7">
+            {/* Right Column: Real Uploaded Portrait Window + Core Focus */}
+            <div className="contents lg:col-span-4 lg:flex lg:flex-col lg:gap-8">
               <EditorialWindow
-                title="portrait.jpg"
+                title="photo.jpg"
                 flush
-                className="order-1 lg:order-none lg:[--card-rotate:0.8deg]"
+                className="order-1 lg:order-none lg:[--card-rotate:1deg]"
               >
-                <div className="relative aspect-[3/4] w-full bg-[#09090B]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-gradient-to-b from-[#1a1d28] via-[#101219] to-[#07070a]">
+                  {/* Subtle studio rim glow behind formal cutout portrait */}
+                  {activePortrait.isCutout && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'radial-gradient(circle at 50% 35%, rgba(244,211,94,0.22), rgba(255,119,0,0.08) 45%, transparent 72%)',
+                      }}
+                    />
+                  )}
                   <img
-                    src={PORTFOLIO_ASSETS.portraitEditorial}
-                    alt="Editorial studio portrait of Andrei Acosta"
-                    referrerPolicy="no-referrer"
-                    className="block size-full object-cover"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#181920] to-transparent"
+                    src={activePortrait.src}
+                    alt={activePortrait.alt}
+                    draggable={false}
+                    className={`relative z-10 block size-full ${
+                      activePortrait.isCutout
+                        ? 'object-contain object-bottom pt-5'
+                        : 'object-contain bg-[#0E1016]'
+                    }`}
                   />
                 </div>
-                <div className="border-t border-white/[0.08] px-6 py-4">
-                  <p className="font-display text-base font-semibold text-[#F4F1EA]">
-                    Andrei Acosta
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#FF7700] bg-[#0E1016] px-4 py-2.5 sm:px-5">
+                  <p className="font-display text-sm font-semibold tracking-[0.02em] text-[#F4D35E]">
+                    Open for employment &amp; freelance!
                   </p>
-                  <p className="mt-0.5 font-mono text-xs text-[#A1A1AA]">
-                    UI/UX Designer · Front-End &amp; Full-Stack
-                  </p>
+                  <div
+                    role="group"
+                    aria-label="Switch portrait photo"
+                    className="flex items-center gap-1"
+                  >
+                    {ABOUT_PORTRAITS.map((portrait, idx) => (
+                      <button
+                        key={portrait.id}
+                        type="button"
+                        onClick={() => setPortraitIndex(idx)}
+                        aria-pressed={portraitIndex === idx}
+                        className={`cursor-pointer rounded-[2px] px-2 py-1 font-mono text-[10px] transition-colors ${
+                          portraitIndex === idx
+                            ? 'bg-[#F4D35E] font-semibold text-[#002350]'
+                            : 'text-[#B0B3C0] hover:bg-white/10 hover:text-[#FAF0CA]'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </EditorialWindow>
 
               <EditorialWindow
                 title="interests.spec"
-                className="order-5 md:col-span-2 lg:order-none lg:[--card-rotate:-0.6deg]"
+                className="order-5 md:col-span-2 lg:order-none lg:-ml-2 lg:[--card-rotate:-1deg]"
               >
-                <p className="font-mono text-xs text-[#FF7700]">Design &amp; Technical Focus</p>
-                <ul className="mt-3 space-y-2 text-sm text-[#A1A1AA]">
+                <h3 className="font-display text-xl font-semibold text-[#FF7700]">
+                  <ScrollTypewriter
+                    text="Design & Technical Focus"
+                    startRatio={0.97}
+                    endRatio={0.62}
+                  />
+                </h3>
+                <ul className="mt-3 space-y-2.5 text-sm text-[#B0B3C0]">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-1.5 shrink-0 bg-[#FF7700]" aria-hidden="true" />
-                    <span>Design systems, editorial typography &amp; motion choreography</span>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-none bg-[#FF7700]" aria-hidden="true" />
+                    <ScrollTypewriter
+                      text="UI/UX design systems & motion choreography"
+                      startRatio={0.97}
+                      endRatio={0.58}
+                    />
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-1.5 shrink-0 bg-[#FF7700]" aria-hidden="true" />
-                    <span>Accessible responsive web apps &amp; mobile interface engineering</span>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-none bg-[#FF7700]" aria-hidden="true" />
+                    <ScrollTypewriter
+                      text="Front-end & full-stack web and mobile apps"
+                      startRatio={0.97}
+                      endRatio={0.58}
+                    />
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-2 size-1.5 shrink-0 bg-[#FF7700]" aria-hidden="true" />
-                    <span>Relational database structure &amp; practical usability testing</span>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-none bg-[#FF7700]" aria-hidden="true" />
+                    <ScrollTypewriter
+                      text="Database architecture & usability testing"
+                      startRatio={0.97}
+                      endRatio={0.58}
+                    />
                   </li>
                 </ul>
               </EditorialWindow>
