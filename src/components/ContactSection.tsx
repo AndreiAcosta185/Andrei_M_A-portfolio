@@ -39,7 +39,7 @@ export const ContactSection: React.FC = () => {
   const [reachedCount, setReachedCount] = useState(0);
   const [composerOpen, setComposerOpen] = useState(false);
   const prevReachedRef = useRef(0);
-  const baselineTopRef = useRef(64);
+  const baselineTopRef = useRef(0);
   const [coords, setCoords] = useState<{
     tops: { x: number; y: number }[];
     bottoms: { x: number; y: number }[];
@@ -68,14 +68,14 @@ export const ContactSection: React.FC = () => {
     const onHashOrAnchor = (e: MouseEvent) => {
       const link = (e.target as HTMLElement | null)?.closest('a');
       if (link?.getAttribute('href') === '#contact') {
-        baselineTopRef.current = 64;
+        baselineTopRef.current = 0;
         setDoorsOpen(true);
         setReachedCount(isReducedMotion() ? QNA_NODES.length : 0);
       }
     };
     document.addEventListener('click', onHashOrAnchor);
     if (window.location.hash === '#contact') {
-      baselineTopRef.current = 64;
+      baselineTopRef.current = 0;
       setDoorsOpen(true);
     }
     return () => document.removeEventListener('click', onHashOrAnchor);
@@ -149,8 +149,8 @@ export const ContactSection: React.FC = () => {
   }, [doorsOpen]);
 
   const handleOpenDoors = () => {
-    const rectTop = curtainWrapperRef.current?.getBoundingClientRect().top ?? 64;
-    baselineTopRef.current = Math.min(64, rectTop);
+    const rectTop = curtainWrapperRef.current?.getBoundingClientRect().top ?? 0;
+    baselineTopRef.current = Math.min(0, rectTop);
     setDoorsOpen(true);
     setReachedCount(isReducedMotion() ? QNA_NODES.length : 0);
   };
@@ -207,23 +207,24 @@ export const ContactSection: React.FC = () => {
       aria-labelledby="contact-heading"
       className="relative z-10 border-b border-[#FF7700] bg-[#0E1016]"
     >
-      {/* Part A: Split-curtain door reveal + scroll-stepped answers. The curtain fills the
-          screen below the 4rem navbar, but never gets shorter than 440px. */}
+      {/* Part A: Split-curtain door reveal + scroll-stepped answers. The curtain and the
+          screen it reveals run edge to edge, behind the floating navbar (never under 440px);
+          the answers and Close button keep clear of the navbar. */}
       <div
         ref={curtainWrapperRef}
         className="relative border-b border-[#FF7700] bg-[#07070A]"
-        style={doorsOpen ? { height: 'calc(max(440px, 100svh - 4rem) + 82svh)' } : undefined}
+        style={doorsOpen ? { height: 'calc(max(440px, 100svh) + 82svh)' } : undefined}
       >
         <div
           className={`overflow-hidden bg-[#07070A] [--door:30%] sm:[--door:32%] ${
             doorsOpen
-              ? 'sticky top-16 h-[max(440px,calc(100svh-4rem))]'
-              : 'relative h-[max(440px,calc(100svh-4rem))]'
+              ? 'sticky top-0 h-[max(440px,100svh)]'
+              : 'relative h-[max(440px,100svh)]'
           }`}
         >
         <div
           inert={!doorsOpen}
-          className="absolute inset-0 flex items-center justify-center px-[18%] py-10"
+          className="absolute inset-0 flex items-center justify-center px-[18%] pt-24 pb-12"
         >
           <div
             ref={stageRef}
@@ -335,7 +336,7 @@ export const ContactSection: React.FC = () => {
                 type="button"
                 onClick={handleCloseDoors}
                 aria-label="Close split curtain reveal"
-                className="absolute top-4 right-4 z-20 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-3 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
+                className="absolute top-20 right-4 z-20 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-3 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
               >
                 <X className="size-3.5" aria-hidden="true" />
                 <span>Close Curtain</span>
