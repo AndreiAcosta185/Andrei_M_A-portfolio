@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Mail, Phone, Send, X } from 'lucide-react';
+import { ArrowUpRight, Check, CheckCircle2, ChevronsDown, Mail, Phone, Send, X } from 'lucide-react';
+import { Hint } from './Hint';
 import { PROFILE } from '../data/portfolioData';
 import { Portal } from './Portal';
 import { Typed } from './ScrollTypewriter';
@@ -328,18 +329,32 @@ export const ContactSection: React.FC = () => {
           {doorsOpen && (
             <>
               <p className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 font-mono text-[11px] tracking-[0.04em] text-[#F4D35E]/90">
-                {reachedCount < QNA_NODES.length
-                  ? `Scroll down to reveal hidden answers (${reachedCount}/${QNA_NODES.length})`
-                  : `All ${QNA_NODES.length}/${QNA_NODES.length} answers revealed · Scroll down to Contact`}
+                {reachedCount < QNA_NODES.length ? (
+                  <Hint
+                    label={`Scroll down to reveal hidden answers, ${reachedCount} of ${QNA_NODES.length} revealed`}
+                    icons={[ChevronsDown]}
+                    nudge={[ChevronsDown]}
+                    iconClassName="size-4"
+                  >
+                    {reachedCount}/{QNA_NODES.length}
+                  </Hint>
+                ) : (
+                  <Hint
+                    label="All answers revealed. Scroll down to Contact"
+                    icons={[Check, ChevronsDown]}
+                    nudge={[ChevronsDown]}
+                    iconClassName="size-4"
+                  />
+                )}
               </p>
               <button
                 type="button"
                 onClick={handleCloseDoors}
                 aria-label="Close split curtain reveal"
-                className="absolute top-20 right-4 z-20 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-3 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
+                title="Close curtain"
+                className="absolute top-20 right-4 z-20 inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-2 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
               >
-                <X className="size-3.5" aria-hidden="true" />
-                <span>Close Curtain</span>
+                <X className="size-4" aria-hidden="true" />
               </button>
             </>
           )}

@@ -6,9 +6,11 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronsDown,
   Eye,
   Lock,
   Mail,
+  Pointer,
   X,
 } from 'lucide-react';
 import {
@@ -20,6 +22,7 @@ import {
 import { CaseStudyDetailView } from './CaseStudyDetailView';
 import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
 import { Portal } from './Portal';
+import { Hint } from './Hint';
 
 interface ProjectsSectionProps {
   requestedCaseStudy?: { id: 'citracker' | 'posture-vest'; nonce: number } | null;
@@ -499,13 +502,13 @@ const PreservedScrollDeck: React.FC<{
               revealedCount === count ? 'opacity-10' : 'opacity-100'
             }`}
           >
-            <p className="font-mono text-xs tracking-[0.08em] text-[#F4D35E]">
-              <ScrollTypewriter
-                text="Scroll to fan deck · Click any window"
-                startRatio={0.96}
-                endRatio={0.68}
-              />
-            </p>
+            <Hint
+              label="Scroll to fan out the deck, then click any window"
+              icons={[ChevronsDown, Pointer]}
+              nudge={[ChevronsDown]}
+              className="text-[#F4D35E]"
+              iconClassName="size-4"
+            />
             <h3 className="mt-2 font-display text-[clamp(2.4rem,7vw,5.4rem)] font-semibold leading-[1.05] tracking-[0.04em] text-[#FAF0CA]">
               <ScrollTypewriter
                 segments={[{ text: 'My ' }, { text: 'Projects', className: 'text-[#FF7700]' }]}

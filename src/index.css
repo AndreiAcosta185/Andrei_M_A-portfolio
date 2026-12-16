@@ -190,3 +190,24 @@
     box-shadow: 0 0 18px 4px rgba(244, 211, 94, 0.45);
   }
 }
+
+/* Hint symbols: a small bob that says "scroll" or "move" without words. */
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.hint-nudge {
+  animation: hint-nudge 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-nudge {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Hand, Move, RotateCcw } from 'lucide-react';
+import { Hint } from './Hint';
 import { ABOUT_PORTRAITS, PROFILE } from '../data/portfolioData';
 import { useDesktopPointerEnabled, useDraggableWindow } from './PreservedEffects';
 import { ScrollTypewriter, Typed } from './ScrollTypewriter';
@@ -94,7 +95,7 @@ const EditorialWindow: React.FC<EditorialWindowProps> = ({
               isAccent ? 'text-[#FAF0CA]/75' : 'text-[#002350]/75'
             }`}
           >
-            <Typed text="Drag" />
+            <Hint label="Drag to move this window" icons={[Move]} iconClassName="size-3.5" />
           </span>
         )}
       </div>
@@ -168,16 +169,21 @@ export const AboutSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setResetToken((t) => t + 1)}
-                className="inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-3.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
+                aria-label="Reset windows"
+                title="Reset windows"
+                className="inline-flex min-h-[40px] min-w-[40px] w-fit cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-2.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
               >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                <Typed text="Reset windows" />
+                <RotateCcw className="size-4" aria-hidden="true" />
               </button>
             ) : (
               desktopEnabled && (
-                <p className="font-mono text-xs text-[#B0B3C0]">
-                  <Typed text="psst — you can drag these windows around ↗" />
-                </p>
+                <Hint
+                  label="You can drag these windows around"
+                  icons={[Hand, Move]}
+                  nudge={[Hand]}
+                  className="text-[#B0B3C0]"
+                  iconClassName="size-4"
+                />
               )
             )}
           </div>

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Check, Download, Repeat, RotateCcw } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Check, Download, Pointer, Repeat, RotateCcw } from 'lucide-react';
+import { Hint } from './Hint';
 import { CERTIFICATIONS, PORTFOLIO_ASSETS, PROFILE, SKILL_CATEGORIES } from '../data/portfolioData';
 
 interface HeroSectionProps {
@@ -182,10 +183,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   triggerSwap(false);
                 }}
                 aria-label="Flip card back to front"
-                className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-[4px] border border-[#002350] bg-[#FAF0CA] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:border-[#FF7700] hover:text-white"
+                title="Flip back"
+                className="inline-flex min-h-[28px] min-w-[28px] cursor-pointer items-center justify-center gap-1 rounded-[4px] border border-[#002350] bg-[#FAF0CA] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:border-[#FF7700] hover:text-white"
               >
-                <RotateCcw className="size-3" aria-hidden="true" />
-                <span>Flip</span>
+                <RotateCcw className="size-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -374,10 +375,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span className="font-mono text-xs tracking-[0.06em] text-[#F4D35E]">
                   Andrei Acosta · Portfolio
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#FAF0CA]/85">
-                  <Repeat className="size-3.5 text-[#FF7700]" aria-hidden="true" />
-                  <span>Click or hover to flip</span>
-                </span>
+                <Hint
+                  label="Click, tap or hover to flip"
+                  icons={[Pointer, Repeat]}
+                  className="text-[#FF7700]"
+                  iconClassName="size-4"
+                />
               </div>
 
               <div className="my-auto text-center">
