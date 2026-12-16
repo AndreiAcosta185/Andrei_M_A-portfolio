@@ -3,9 +3,13 @@ import { Award, ExternalLink, Eye, X } from 'lucide-react';
 import { CERTIFICATIONS, CertificationItem } from '../data/portfolioData';
 import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
 import { Portal } from './Portal';
+import { usePresence } from './usePresence';
 
 export const CertificationsSection: React.FC = () => {
   const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
+  // Keeps the viewer (and its content) on screen while it animates closed.
+  const certPresence = usePresence(selectedCert);
+  const shownCert = certPresence.item;
 
   return (
     <section
@@ -133,19 +137,20 @@ export const CertificationsSection: React.FC = () => {
       </div>
 
       {/* Certificate Lightbox Modal */}
-      {selectedCert && (
+      {certPresence.mounted && shownCert && (
         <Portal>
         <TypewriterScope mode="auto">
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedCert.title} certificate viewer`}
+          aria-label={`${shownCert.title} certificate viewer`}
           onClick={() => setSelectedCert(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
+          data-closing={certPresence.closing || undefined}
+          className="pop-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
+            className="pop-panel w-full max-w-xl overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
           >
             <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-5 text-[#002350]">
               <div className="flex items-center gap-2.5">
@@ -155,7 +160,7 @@ export const CertificationsSection: React.FC = () => {
                   <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                 </span>
                 <Typed
-                  text={`${selectedCert.issuer} · Certificate Viewer`}
+                  text={`${shownCert.issuer} · Certificate Viewer`}
                   className="font-mono text-xs font-semibold uppercase"
                 />
               </div>
@@ -173,7 +178,7 @@ export const CertificationsSection: React.FC = () => {
               <div className="rounded-[8px] border border-[#FF7700] bg-[#0E1016] p-6 text-[#FAF0CA] sm:p-8">
                 <div className="flex items-center justify-between">
                   <Typed
-                    text={selectedCert.issuer.toUpperCase()}
+                    text={shownCert.issuer.toUpperCase()}
                     className="font-mono text-xs tracking-[0.1em] text-[#FF7700]"
                   />
                   <Award className="size-6 text-[#F4D35E]" aria-hidden="true" />
@@ -189,35 +194,35 @@ export const CertificationsSection: React.FC = () => {
                   <Typed text="has successfully completed the verified curriculum for" />
                 </p>
                 <h3 className="mt-2 font-display text-3xl font-semibold text-[#F4D35E]">
-                  <Typed text={selectedCert.title} />
+                  <Typed text={shownCert.title} />
                 </h3>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 font-mono text-xs text-[#B0B3C0] sm:grid-cols-2">
                   <div>
                     <Typed text="CREDENTIAL ID" block className="text-[10px] text-[#787C8C]" />
-                    <Typed text={selectedCert.credentialId} className="text-[#FAF0CA]" />
+                    <Typed text={shownCert.credentialId} className="text-[#FAF0CA]" />
                   </div>
                   <div>
                     <Typed text="DATE / STATUS" block className="text-[10px] text-[#787C8C]" />
-                    <Typed text={selectedCert.issueDate} className="text-[#FAF0CA]" />
+                    <Typed text={shownCert.issueDate} className="text-[#FAF0CA]" />
                   </div>
                 </div>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#B0B3C0]">
-                <Typed text={selectedCert.summary} />
+                <Typed text={shownCert.summary} />
               </p>
 
-              {selectedCert.isPlaceholderAsset && (
+              {shownCert.isPlaceholderAsset && (
                 <p className="mt-3 rounded-[6px] border border-dashed border-[#F4D35E]/50 bg-[#0E1016] p-3 font-mono text-xs text-[#F4D35E]">
                   <Typed text="[Placeholder — Actual certificate export image & verification URL will be attached once supplied.]" />
                 </p>
               )}
 
               <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-                {selectedCert.verifyUrl && (
+                {shownCert.verifyUrl && (
                   <a
-                    href={selectedCert.verifyUrl}
+                    href={shownCert.verifyUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex min-h-[42px] items-center gap-2 rounded-[6px] bg-[#F4D35E] px-4 py-2 text-xs font-semibold text-[#002350] hover:bg-[#FF7700] hover:text-white"

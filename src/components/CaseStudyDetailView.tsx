@@ -246,7 +246,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
 
             <article
               key={activeSection.id}
-              className="flex flex-col justify-between rounded-[6px] border border-[#FF7700] bg-[#14161F] p-4 lg:col-span-7"
+              className="fade-swap flex flex-col justify-between rounded-[6px] border border-[#FF7700] bg-[#14161F] p-4 lg:col-span-7"
             >
               <div>
                 <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-2">

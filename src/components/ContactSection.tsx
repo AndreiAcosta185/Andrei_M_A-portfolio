@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, CheckCircle2, ChevronsDown, Mail, Phone, Send, X }
 import { Hint } from './Hint';
 import { PROFILE } from '../data/portfolioData';
 import { Portal } from './Portal';
+import { usePresence } from './usePresence';
 import { Typed } from './ScrollTypewriter';
 
 const DOOR_TRANSITION = 'transition-[translate] duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none';
@@ -39,6 +40,7 @@ export const ContactSection: React.FC = () => {
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [reachedCount, setReachedCount] = useState(0);
   const [composerOpen, setComposerOpen] = useState(false);
+  const composerPresence = usePresence(composerOpen);
   const prevReachedRef = useRef(0);
   const baselineTopRef = useRef(0);
   const [coords, setCoords] = useState<{
@@ -328,7 +330,9 @@ export const ContactSection: React.FC = () => {
 
           {doorsOpen && (
             <>
-              <p className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 font-mono text-[11px] tracking-[0.04em] text-[#F4D35E]/90">
+              <p
+                key={reachedCount < QNA_NODES.length ? 'counting' : 'done'}
+                className="fade-swap pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 font-mono text-[11px] tracking-[0.04em] text-[#F4D35E]/90">
                 {reachedCount < QNA_NODES.length ? (
                   <Hint
                     label={`Scroll down to reveal hidden answers, ${reachedCount} of ${QNA_NODES.length} revealed`}
@@ -352,7 +356,7 @@ export const ContactSection: React.FC = () => {
                 onClick={handleCloseDoors}
                 aria-label="Close split curtain reveal"
                 title="Close curtain"
-                className="absolute top-20 right-4 z-20 inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-2 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
+                className="fade-swap absolute top-20 right-4 z-20 inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-[#FF7700] bg-[#14161F] px-2 py-1.5 font-mono text-xs text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -525,20 +529,21 @@ export const ContactSection: React.FC = () => {
       </div>
 
       {/* Message Composer Popup Modal */}
-      {composerOpen && (
+      {composerPresence.mounted && (
         <Portal>
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Message composer"
           onClick={() => setComposerOpen(false)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          data-closing={composerPresence.closing || undefined}
+          className="pop-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
             noValidate
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] shadow-[7px_7px_0px_0px_#FF7700]"
+            className="pop-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] shadow-[7px_7px_0px_0px_#FF7700]"
           >
             <div className="flex h-[42px] items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-5 text-[#002350]">
               <div className="flex items-center gap-2.5">
@@ -640,7 +645,7 @@ export const ContactSection: React.FC = () => {
               </div>
 
               {formError && (
-                <p role="alert" className="mt-4 text-xs font-medium text-[#FF7700]">
+                <p key={formError} role="alert" className="fade-swap mt-4 text-xs font-medium text-[#FF7700]">
                   {formError}
                 </p>
               )}
@@ -648,7 +653,7 @@ export const ContactSection: React.FC = () => {
               {submittedPreview && (
                 <div
                   role="status"
-                  className="mt-5 rounded-[6px] border border-[#F4D35E]/50 bg-[#07070A] p-4 text-xs text-[#FAF0CA]"
+                  className="fade-swap mt-5 rounded-[6px] border border-[#F4D35E]/50 bg-[#07070A] p-4 text-xs text-[#FAF0CA]"
                 >
                   <p className="flex items-center gap-2 font-semibold text-[#F4D35E]">
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />

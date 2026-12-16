@@ -23,6 +23,8 @@ import { CaseStudyDetailView } from './CaseStudyDetailView';
 import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
 import { Portal } from './Portal';
 import { Hint } from './Hint';
+import { usePresence } from './usePresence';
+import { Dropdown } from './Dropdown';
 
 interface ProjectsSectionProps {
   requestedCaseStudy?: { id: 'citracker' | 'posture-vest'; nonce: number } | null;
@@ -183,11 +185,12 @@ export const ProjectMediaPreview: React.FC<{
     return (
       <div className={`flex size-full items-center justify-center ${bgClass}`}>
         <img
+          key={media.src}
           src={media.src}
           alt={media.alt}
           loading="lazy"
           referrerPolicy="no-referrer"
-          className={`block size-full ${fitClass} transition-transform duration-500 ease-out group-hover:scale-[1.02]`}
+          className={`fade-swap block size-full ${fitClass} transition-transform duration-500 ease-out group-hover:scale-[1.02]`}
         />
       </div>
     );
@@ -651,7 +654,7 @@ const PreservedScrollDeck: React.FC<{
                 </button>
               </div>
 
-              <div className="p-6 sm:p-7">
+              <div key={deckShowCaseStudy ? 'study' : 'summary'} className="fade-swap p-6 sm:p-7">
                 {deckShowCaseStudy && activeProject.caseStudyId ? (
                   <CaseStudyDetailView
                     studyId={activeProject.caseStudyId}
@@ -747,7 +750,12 @@ const PreservedScrollDeck: React.FC<{
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseStudy }) => {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>('all');
   const [archiveOpen, setArchiveOpen] = useState(true);
+  // Keeps the archive mounted while it slides shut.
+  const archivePresence = usePresence(archiveOpen);
   const [inspectProject, setInspectProject] = useState<ProjectItem | null>(null);
+  // Keeps the popup (and its content) on screen while it animates closed.
+  const inspectPresence = usePresence(inspectProject);
+  const shownInspect = inspectPresence.item;
   const [inspectGalleryIdx, setInspectGalleryIdx] = useState(0);
   const [inspectShowCaseStudy, setInspectShowCaseStudy] = useState(false);
 
@@ -854,31 +862,19 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {/* Category Filter Dropdown */}
-              <div className="relative">
-                <label htmlFor="archive-filter-select" className="sr-only">
-                  Filter project archive category
-                </label>
-                <select
-                  id="archive-filter-select"
-                  value={activeFilter}
-                  onChange={(e) => {
-                    setActiveFilter(e.target.value as ProjectFilter);
-                    if (!archiveOpen) setArchiveOpen(true);
-                  }}
-                  className="min-h-[40px] cursor-pointer appearance-none rounded-[6px] border border-[#FF7700] bg-[#0E1016] py-2 pr-9 pl-3.5 font-mono text-xs font-semibold text-[#FAF0CA] focus:outline-none focus:ring-2 focus:ring-[#F4D35E]"
-                >
-                  {(Object.keys(filterLabels) as ProjectFilter[]).map((key) => (
-                    <option key={key} value={key}>
-                      {filterLabels[key]}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#F4D35E]"
-                  aria-hidden="true"
-                />
-              </div>
+              {/* Category Filter Dropdown (custom, so its menu can animate) */}
+              <Dropdown
+                label="Filter project archive category"
+                value={activeFilter}
+                options={(Object.keys(filterLabels) as ProjectFilter[]).map((key) => ({
+                  value: key,
+                  label: filterLabels[key],
+                }))}
+                onChange={(v) => {
+                  setActiveFilter(v);
+                  if (!archiveOpen) setArchiveOpen(true);
+                }}
+              />
 
               {/* Collapse / Expand Archive Dropdown Button */}
               <button
@@ -906,7 +902,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
           </div>
 
           {/* Expandable Archive Carousel Panel */}
-          {archiveOpen && (
+          {archivePresence.mounted && (
+            <div data-closing={archivePresence.closing || undefined} className="expand">
+            <div>
             <div id="project-archive-carousel-panel" className="mt-6 border-t border-white/10 pt-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="font-mono text-xs text-[#B0B3C0]">
@@ -1061,24 +1059,27 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                 ))}
               </div>
             </div>
+            </div>
+            </div>
           )}
         </div>
       </div>
 
       {/* Unified Project & Detailed Case Study Popup */}
-      {inspectProject && (
+      {inspectPresence.mounted && shownInspect && (
         <Portal>
         <TypewriterScope mode="auto">
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${inspectProject.title} project details`}
+          aria-label={`${shownInspect.title} project details`}
           onClick={() => setInspectProject(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          data-closing={inspectPresence.closing || undefined}
+          className="pop-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`max-h-[90vh] w-full overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700] transition-[max-width] duration-200 ${
+            className={`pop-panel max-h-[90vh] w-full overflow-y-auto rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700] transition-[max-width] duration-200 ${
               inspectShowCaseStudy ? 'max-w-4xl' : 'max-w-2xl'
             }`}
           >
@@ -1091,9 +1092,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                 </span>
                 <Typed
                   text={
-                    inspectShowCaseStudy && inspectProject.caseStudyId
-                      ? `${inspectProject.caseStudyId}.case-study`
-                      : inspectProject.file
+                    inspectShowCaseStudy && shownInspect.caseStudyId
+                      ? `${shownInspect.caseStudyId}.case-study`
+                      : shownInspect.file
                   }
                   className="font-mono text-xs font-semibold uppercase"
                 />
@@ -1108,43 +1109,43 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
               </button>
             </div>
 
-            <div className="p-6 sm:p-7">
-              {inspectShowCaseStudy && inspectProject.caseStudyId ? (
+            <div key={inspectShowCaseStudy ? 'study' : 'summary'} className="fade-swap p-6 sm:p-7">
+              {inspectShowCaseStudy && shownInspect.caseStudyId ? (
                 <CaseStudyDetailView
-                  studyId={inspectProject.caseStudyId}
+                  studyId={shownInspect.caseStudyId}
                   onBackToSummary={() => setInspectShowCaseStudy(false)}
                 />
               ) : (
                 <>
                   <div className="aspect-video w-full overflow-hidden rounded-[6px] border border-[#FF7700] bg-[#07070A]">
                     <ProjectMediaPreview
-                      project={inspectProject}
-                      activeMedia={inspectProject.gallery?.[inspectGalleryIdx]}
+                      project={shownInspect}
+                      activeMedia={shownInspect.gallery?.[inspectGalleryIdx]}
                     />
                   </div>
-                  {inspectProject.gallery && inspectProject.gallery.length > 1 && (
+                  {shownInspect.gallery && shownInspect.gallery.length > 1 && (
                     <ProjectGalleryStrip
-                      gallery={inspectProject.gallery}
+                      gallery={shownInspect.gallery}
                       activeIndex={inspectGalleryIdx}
                       onSelect={setInspectGalleryIdx}
                     />
                   )}
 
                   <p className="mt-5 font-mono text-xs text-[#F4D35E]">
-                    <Typed text={`${inspectProject.category} · ${inspectProject.year}`} />
+                    <Typed text={`${shownInspect.category} · ${shownInspect.year}`} />
                   </p>
                   <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#FAF0CA]">
-                    <Typed text={inspectProject.title} />
+                    <Typed text={shownInspect.title} />
                   </h3>
                   <p className="mt-1 text-sm font-semibold text-[#FF7700]">
-                    <Typed text={`Role: ${inspectProject.role}`} />
+                    <Typed text={`Role: ${shownInspect.role}`} />
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-[#B0B3C0]">
-                    <Typed text={inspectProject.description} />
+                    <Typed text={shownInspect.description} />
                   </p>
 
                   <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm text-[#FAF0CA]/90">
-                    {inspectProject.highlights.map((item) => (
+                    {shownInspect.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span className="mt-2 size-1.5 shrink-0 bg-[#FF7700]" aria-hidden="true" />
                         <Typed text={item} />
@@ -1152,14 +1153,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                     ))}
                   </ul>
 
-                  {inspectProject.note && (
+                  {shownInspect.note && (
                     <p className="mt-4 font-mono text-xs text-[#787C8C]">
-                      <Typed text={inspectProject.note} />
+                      <Typed text={shownInspect.note} />
                     </p>
                   )}
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
-                    {inspectProject.caseStudyId && (
+                    {shownInspect.caseStudyId && (
                       <button
                         type="button"
                         onClick={() => setInspectShowCaseStudy(true)}
@@ -1170,7 +1171,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </button>
                     )}
-                    {inspectProject.externalLinks?.map((link) => (
+                    {shownInspect.externalLinks?.map((link) => (
                       <a
                         key={link.href}
                         href={link.href}

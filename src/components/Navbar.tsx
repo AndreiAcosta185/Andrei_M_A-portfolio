@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { usePresence } from './usePresence';
 
 export interface NavItem {
   id: string;
@@ -21,6 +22,8 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onNavigateSection }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Keeps the mobile menu mounted while it slides shut.
+  const menuPresence = usePresence(mobileOpen);
   const [condensed, setCondensed] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
   const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
@@ -214,7 +217,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateSection }) => {
             onClick={() => setMobileOpen((prev) => !prev)}
             className="inline-flex size-10 items-center justify-center rounded-[6px] border border-[#FF7700] text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white focus-visible:outline-2 focus-visible:outline-[#FF7700] lg:hidden"
           >
-            {mobileOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            {mobileOpen ? (
+              <X key="x" className="fade-swap size-5" aria-hidden="true" />
+            ) : (
+              <Menu key="menu" className="fade-swap size-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -228,13 +235,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateSection }) => {
       </span>
 
       {/* Mobile / Tablet Navigation Drawer */}
+      {menuPresence.mounted && (
       <nav
         id="mobile-navigation-drawer"
         aria-label="Mobile navigation"
-        hidden={!mobileOpen}
-        className="border-t border-[#FF7700] bg-[#0E1016] px-3 py-3 lg:hidden"
+        data-closing={menuPresence.closing || undefined}
+        className="expand lg:hidden"
       >
-        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+        <div>
+        <ul className="grid grid-cols-1 gap-1 border-t border-[#FF7700] bg-[#0E1016] px-3 py-3 sm:grid-cols-2">
           {[...NAV_ITEMS, { id: 'contact', label: 'Contact', href: '#contact' }].map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -258,7 +267,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateSection }) => {
             );
           })}
         </ul>
+        </div>
       </nav>
+      )}
     </header>
   );
 };

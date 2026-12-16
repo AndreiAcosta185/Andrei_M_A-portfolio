@@ -10,6 +10,7 @@ import {
 } from '../data/designSystemSpecs';
 import { Typed, TypewriterScope } from './ScrollTypewriter';
 import { Portal } from './Portal';
+import { usePresence } from './usePresence';
 
 interface DesignSpecsDrawerProps {
   open: boolean;
@@ -22,7 +23,9 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
   const [tab, setTab] = useState<SpecTab>('tokens');
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
-  if (!open) return null;
+  // Stays on screen while the closing animation plays.
+  const presence = usePresence(open);
+  if (!presence.mounted) return null;
 
   const copyToken = (val: string) => {
     navigator.clipboard?.writeText(val).catch(() => {});
@@ -38,11 +41,12 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
       aria-modal="true"
       aria-label="SDLC Phase 5 Design System and Animation Specifications"
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07070A]/88 p-4 backdrop-blur-sm"
+      data-closing={presence.closing || undefined}
+      className="pop-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#07070A]/88 p-4 backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
+        className="pop-panel flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700]"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[#FF7700] bg-[#F4D35E] px-6 py-3.5 text-[#002350]">
@@ -103,7 +107,7 @@ export const DesignSpecsDrawer: React.FC<DesignSpecsDrawerProps> = ({ open, onCl
         </div>
 
         {/* Scrollable Content */}
-        <div key={tab} className="flex-1 overflow-y-auto p-6">
+        <div key={tab} className="fade-swap flex-1 overflow-y-auto p-6">
           {tab === 'tokens' && (
             <div className="space-y-8">
               <div>

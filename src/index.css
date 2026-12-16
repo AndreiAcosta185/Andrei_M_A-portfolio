@@ -211,3 +211,132 @@
     animation: none;
   }
 }
+
+/* ---------- Smooth open / close for popups, menus and dropdowns ----------
+   Elements animate in when they appear. While closing, React keeps them on screen
+   for 200ms with a data-closing attribute (see usePresence.ts) so they can animate out. */
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes expand-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes expand-out {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@keyframes fade-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Popup backdrop (dark overlay) */
+.pop-backdrop {
+  animation: backdrop-in 220ms ease-out both;
+}
+.pop-backdrop[data-closing] {
+  animation: backdrop-out 200ms ease-in both;
+  pointer-events: none;
+}
+
+/* Popup window */
+.pop-panel {
+  animation: pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-closing] .pop-panel {
+  animation: pop-out 200ms ease-in both;
+}
+
+/* Sections that slide open and shut (archive panel, mobile menu).
+   The direct child must be able to shrink to nothing. */
+.expand {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: expand-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.expand > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.expand[data-closing] {
+  animation: expand-out 200ms ease-in both;
+  pointer-events: none;
+}
+
+/* Small drop-down menus */
+.menu-pop {
+  transform-origin: top;
+  animation: menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu-pop[data-closing] {
+  animation: menu-out 150ms ease-in both;
+  pointer-events: none;
+}
+
+/* Content that swaps in place (tabs, chapters, messages) */
+.fade-swap {
+  animation: fade-swap 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-backdrop,
+  .pop-panel,
+  .expand,
+  .menu-pop,
+  .fade-swap,
+  .pop-backdrop[data-closing],
+  [data-closing] .pop-panel,
+  .expand[data-closing],
+  .menu-pop[data-closing] {
+    animation-duration: 1ms;
+  }
+}

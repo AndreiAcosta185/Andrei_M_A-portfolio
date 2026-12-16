@@ -171,7 +171,7 @@ export const AboutSection: React.FC = () => {
                 onClick={() => setResetToken((t) => t + 1)}
                 aria-label="Reset windows"
                 title="Reset windows"
-                className="inline-flex min-h-[40px] min-w-[40px] w-fit cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-2.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
+                className="fade-swap inline-flex min-h-[40px] min-w-[40px] w-fit cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-2.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
               </button>
@@ -181,7 +181,7 @@ export const AboutSection: React.FC = () => {
                   label="You can drag these windows around"
                   icons={[Hand, Move]}
                   nudge={[Hand]}
-                  className="text-[#B0B3C0]"
+                  className="fade-swap text-[#B0B3C0]"
                   iconClassName="size-4"
                 />
               )
@@ -283,10 +283,11 @@ export const AboutSection: React.FC = () => {
                     />
                   )}
                   <img
+                    key={activePortrait.src}
                     src={activePortrait.src}
                     alt={activePortrait.alt}
                     draggable={false}
-                    className={`relative z-10 block size-full ${
+                    className={`fade-swap relative z-10 block size-full ${
                       activePortrait.isCutout
                         ? 'object-contain object-bottom pt-5'
                         : 'object-contain bg-[#0E1016]'

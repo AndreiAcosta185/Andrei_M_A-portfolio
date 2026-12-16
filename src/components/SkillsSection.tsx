@@ -204,7 +204,7 @@ export const SkillsSection: React.FC = () => {
               </div>
 
               <div className="p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-[#B0B3C0]">
+                <p className="fade-swap text-sm leading-relaxed text-[#B0B3C0]">
                   <Typed text={current.summary} />
                 </p>
 
