@@ -1,13 +1,17 @@
+// Image paths start from the site's base folder, so they work both at the root
+// (local preview) and in a sub-folder (GitHub Pages: /Andrei_M_A-portfolio/).
+const asset = (file: string) => `${import.meta.env.BASE_URL}assets/aistudio/${file}`;
+
 export const PORTFOLIO_ASSETS = {
-  portraitMain: '/assets/aistudio/07_About_Portrait_1__main_80026b0a.png',
-  portraitCasualOne: '/assets/aistudio/08_About_Portrait_2_ce6afbec.jpg',
-  portraitCasualTwo: '/assets/aistudio/09_About_Portrait_3_1cfabd2a.jpg',
-  citrackerCover: '/assets/aistudio/01_CiTracker_App__cover_e1af456d.jpg',
-  shallowSleepCover: '/assets/aistudio/02_Shallow_Sleep_Game__cover_hospital_room_ca618d42.jpg',
-  shallowSleepLobby: '/assets/aistudio/03_Shallow_Sleep_Game__gallery_hospital_lobby_3f353ad6.jpg',
-  shallowSleepDoctor: '/assets/aistudio/04_Shallow_Sleep_Game__gallery_doctor_sprite_5fe04715.jpg',
-  shallowSleepDoll: '/assets/aistudio/05_Shallow_Sleep_Game__gallery_doll_sprite_c20caac6.jpg',
-  ojtPortfolioCover: '/assets/aistudio/06_OJT_Portfolio_Website__cover_e01437fe.jpg',
+  portraitMain: asset('07_About_Portrait_1__main_80026b0a.png'),
+  portraitCasualOne: asset('08_About_Portrait_2_ce6afbec.jpg'),
+  portraitCasualTwo: asset('09_About_Portrait_3_1cfabd2a.jpg'),
+  citrackerCover: asset('01_CiTracker_App__cover_e1af456d.jpg'),
+  shallowSleepCover: asset('02_Shallow_Sleep_Game__cover_hospital_room_ca618d42.jpg'),
+  shallowSleepLobby: asset('03_Shallow_Sleep_Game__gallery_hospital_lobby_3f353ad6.jpg'),
+  shallowSleepDoctor: asset('04_Shallow_Sleep_Game__gallery_doctor_sprite_5fe04715.jpg'),
+  shallowSleepDoll: asset('05_Shallow_Sleep_Game__gallery_doll_sprite_c20caac6.jpg'),
+  ojtPortfolioCover: asset('06_OJT_Portfolio_Website__cover_e01437fe.jpg'),
 };
 
 export const ABOUT_PORTRAITS = [
