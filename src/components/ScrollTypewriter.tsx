@@ -6,7 +6,8 @@ export interface TypewriterSegment {
 }
 
 /**
- * Text starts translucent and a glowing cursor sweeps across it, leaving solid text behind.
+ * Text starts translucent and a glow sweeps across it like karaoke lyrics: the letters it
+ * reaches light up, brighten through a soft edge and settle solid behind it.
  * The reveal plays once and the text then stays solid.
  * How it decides when to sweep:
  * - scroll: the cursor follows the scroll position while the text moves up the screen.
@@ -35,7 +36,7 @@ interface ScrollTypewriterProps {
   startRatio?: number;
   /** Viewport height ratio where typing completes (default 0.54 = upper-middle) */
   endRatio?: number;
-  /** Show the glowing cursor while the reveal is in progress */
+  /** Show the glow on the letters while the reveal is in progress */
   showCaret?: boolean;
   /** Optional alignment inside flex/grid parents */
   align?: 'inherit' | 'left' | 'right' | 'center';
@@ -83,10 +84,19 @@ const subscribeScroll = (fn: Listener) => {
 const isReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Self-typing speed: ms per character, clamped so short labels and long paragraphs both feel quick. */
-const MS_PER_CHAR = 12;
-const MIN_TYPE_MS = 160;
-const MAX_TYPE_MS = 750;
+/** Self-sweep speed: ms per character, clamped so short labels and long paragraphs both feel quick. */
+const MS_PER_CHAR = 16;
+const MIN_TYPE_MS = 320;
+const MAX_TYPE_MS = 1000;
+
+/** How see-through the text is before the glow reaches it. */
+const FADED_OPACITY = 0.4;
+/** Characters over which a letter goes from translucent to solid (a soft edge, not a hard step). */
+const EDGE_CHARS = 2.5;
+/** Characters behind the head that still glow, fading out. */
+const GLOW_CHARS = 6;
+
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
   text,
@@ -124,15 +134,18 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
   const totalRef = useRef(totalChars);
   totalRef.current = totalChars;
 
-  const [visibleChars, setVisibleChars] = useState<number>(() =>
-    isReducedMotion() ? totalChars : 0
+  // Where the glowing head is, in characters. It runs GLOW_CHARS past the end so the
+  // last letters finish brightening and the glow fades out before the reveal stops.
+  const [headPos, setHeadPos] = useState<number>(() =>
+    isReducedMotion() ? totalChars + GLOW_CHARS : 0
   );
 
   const applyProgress = (p: number) => {
     progressRef.current = p;
-    const total = totalRef.current;
-    const next = p >= 1 ? total : Math.min(total, Math.floor(p * total));
-    setVisibleChars((prev) => (prev !== next ? next : prev));
+    const span = totalRef.current + GLOW_CHARS;
+    // Quarter-character steps: smooth enough to glide mid-letter, without a render per pixel.
+    const next = p >= 1 ? span : Math.round(p * span * 4) / 4;
+    setHeadPos((prev) => (prev !== next ? next : prev));
   };
 
   const stopTyping = () => {
@@ -245,7 +258,7 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
     };
   }, [mode, totalChars, startRatio, endRatio]);
 
-  const isTyping = showCaret && visibleChars > 0 && visibleChars < totalChars;
+  const isTyping = showCaret && headPos > 0 && headPos < totalChars + GLOW_CHARS;
 
   const alignClass =
     align === 'right'
@@ -256,14 +269,38 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
       ? 'text-left'
       : '';
 
-  let remaining = visibleChars;
-  let cursorPlaced = false;
+  // Characters at or behind the glow window are solid, characters ahead of the head are
+  // translucent, and only the handful in between are drawn one by one with their own
+  // brightness and glow, so long paragraphs stay a few spans.
+  const solidUpTo = Math.max(0, Math.floor(headPos - GLOW_CHARS));
+  const fadedFrom = Math.min(totalChars, Math.ceil(headPos));
 
-  const cursor = (
-    <span aria-hidden="true" className="relative inline-block h-[1em] w-0 align-[-0.12em]">
-      <span className="absolute top-[-0.06em] left-0 h-[1.12em] w-[2px] -translate-x-1/2 rounded-full bg-[#FFB066] shadow-[0_0_4px_1px_#FF7700,0_0_12px_4px_rgba(255,119,0,0.55)]" />
-    </span>
-  );
+  const renderEdgeChar = (ch: string, index: number, segClass: string | undefined, key: string) => {
+    const behind = headPos - index - 0.5; // how far the head has passed this character
+    const fill = smoothstep(Math.min(1, Math.max(0, behind / EDGE_CHARS)));
+    const opacity = FADED_OPACITY + (1 - FADED_OPACITY) * fill;
+    const glow =
+      isTyping && behind > 0
+        ? behind < 1
+          ? behind
+          : Math.max(0, 1 - (behind - 1) / (GLOW_CHARS - 1))
+        : 0;
+    const style: React.CSSProperties = { opacity };
+    if (glow > 0.02) {
+      style.textShadow = [
+        `0 0 ${(3 * glow).toFixed(1)}px rgba(255,244,230,${(0.85 * glow).toFixed(2)})`,
+        `0 0 ${(9 * glow).toFixed(1)}px color-mix(in srgb, currentColor ${Math.round(80 * glow)}%, transparent)`,
+        `0 0 ${(18 * glow).toFixed(1)}px rgba(255,119,0,${(0.55 * glow).toFixed(2)})`,
+      ].join(', ');
+    }
+    return (
+      <span key={key} className={segClass} style={style}>
+        {ch}
+      </span>
+    );
+  };
+
+  let offset = 0;
 
   return (
     <span
@@ -275,20 +312,28 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
       {/* Full text for screen readers, which skip the animated layer below */}
       <span className="sr-only">{fullText}</span>
 
-      {/* All text is always laid out, so the reveal never shifts the layout:
-          solid before the cursor, translucent after it. */}
+      {/* All text is always laid out, so the reveal never shifts the layout. */}
       <span aria-hidden="true" className={layerClassName}>
         {normalizedSegments.map((seg, idx) => {
-          const solidLen = Math.max(0, Math.min(seg.text.length, remaining));
-          remaining -= solidLen;
-          const showCursorHere = isTyping && !cursorPlaced && solidLen < seg.text.length;
-          if (showCursorHere) cursorPlaced = true;
+          const segStart = offset;
+          const segEnd = offset + seg.text.length;
+          offset = segEnd;
+          const solidEnd = Math.min(segEnd, Math.max(segStart, solidUpTo));
+          const fadedStart = Math.max(solidEnd, Math.min(segEnd, Math.max(segStart, fadedFrom)));
+          const edge: React.ReactNode[] = [];
+          for (let i = solidEnd; i < fadedStart; i++) {
+            edge.push(renderEdgeChar(seg.text[i - segStart], i, seg.className, `${idx}-${i}`));
+          }
           return (
             <React.Fragment key={idx}>
-              {solidLen > 0 && <span className={seg.className}>{seg.text.slice(0, solidLen)}</span>}
-              {showCursorHere && cursor}
-              {solidLen < seg.text.length && (
-                <span className={`${seg.className ?? ''} opacity-25`}>{seg.text.slice(solidLen)}</span>
+              {solidEnd > segStart && (
+                <span className={seg.className}>{seg.text.slice(0, solidEnd - segStart)}</span>
+              )}
+              {edge}
+              {fadedStart < segEnd && (
+                <span className={seg.className} style={{ opacity: FADED_OPACITY }}>
+                  {seg.text.slice(fadedStart - segStart)}
+                </span>
               )}
             </React.Fragment>
           );
