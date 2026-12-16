@@ -6,11 +6,12 @@ export interface TypewriterSegment {
 }
 
 /**
- * How a typewriter decides when to type:
- * - scroll: typing follows the scroll position while the text moves up the screen.
- * - inview: types by itself whenever the text comes into view (sideways carousels, sticky decks).
- * - auto: types by itself as soon as it appears (popups and dialogs).
- * In every mode the text erases when it leaves the screen and types again when it returns.
+ * Text starts translucent and a glowing cursor sweeps across it, leaving solid text behind.
+ * The reveal plays once and the text then stays solid.
+ * How it decides when to sweep:
+ * - scroll: the cursor follows the scroll position while the text moves up the screen.
+ * - inview: sweeps by itself the first time the text comes into view (carousels, sticky decks).
+ * - auto: sweeps by itself as soon as it appears (popups and dialogs).
  */
 export type TypewriterMode = 'scroll' | 'inview' | 'auto';
 
@@ -34,7 +35,7 @@ interface ScrollTypewriterProps {
   startRatio?: number;
   /** Viewport height ratio where typing completes (default 0.54 = upper-middle) */
   endRatio?: number;
-  /** Show blinking amber caret while actively mid-typing */
+  /** Show the glowing cursor while the reveal is in progress */
   showCaret?: boolean;
   /** Optional alignment inside flex/grid parents */
   align?: 'inherit' | 'left' | 'right' | 'center';
@@ -157,11 +158,6 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
     animRef.current = window.requestAnimationFrame(step);
   };
 
-  const erase = () => {
-    stopTyping();
-    applyProgress(0);
-  };
-
   // Keep the visible slice in step when the text itself changes (e.g. a live counter).
   useEffect(() => {
     applyProgress(progressRef.current);
@@ -177,16 +173,15 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
     }
 
     if (mode === 'auto') {
-      erase();
       typeToEnd();
       return stopTyping;
     }
 
     if (mode === 'inview') {
       const io = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) typeToEnd();
-          else erase();
+        if (entries.some((entry) => entry.isIntersecting)) {
+          typeToEnd();
+          io.disconnect();
         }
       });
       io.observe(el);
@@ -208,8 +203,8 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
       const atPageBottom =
         window.scrollY + vh >= document.documentElement.scrollHeight - 4;
 
-      // Came back in from above (scrolling up or a jump link), or the page can't scroll
-      // far enough to finish it: type it out by itself instead of snapping it in.
+      // Already above the finish line when it comes into view (a jump link or a reload
+      // mid-page), or the page can't scroll far enough to finish it: sweep by itself.
       if ((entering && raw >= 1) || atPageBottom) {
         typeToEnd();
         return;
@@ -217,6 +212,13 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
 
       const p = Math.min(1, Math.max(0, raw));
       if (p > progressRef.current) applyProgress(p);
+      if (progressRef.current >= 1) done();
+    };
+
+    const done = () => {
+      io.disconnect();
+      unsubscribe?.();
+      unsubscribe = null;
     };
 
     let unsubscribe: (() => void) | null = null;
@@ -224,13 +226,13 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
 
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
+        if (progressRef.current >= 1) return done();
         if (entry.isIntersecting) {
           measure(true);
-          if (!unsubscribe) unsubscribe = subscribeScroll(onScroll);
+          if (!unsubscribe && progressRef.current < 1) unsubscribe = subscribeScroll(onScroll);
         } else {
           unsubscribe?.();
           unsubscribe = null;
-          erase();
         }
       }
     });
@@ -255,6 +257,13 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
       : '';
 
   let remaining = visibleChars;
+  let cursorPlaced = false;
+
+  const cursor = (
+    <span aria-hidden="true" className="relative inline-block h-[1em] w-0 align-[-0.12em]">
+      <span className="absolute top-[-0.06em] left-0 h-[1.12em] w-[2px] -translate-x-1/2 rounded-full bg-[#FFB066] shadow-[0_0_4px_1px_#FF7700,0_0_12px_4px_rgba(255,119,0,0.55)]" />
+    </span>
+  );
 
   return (
     <span
@@ -263,39 +272,27 @@ export const ScrollTypewriter: React.FC<ScrollTypewriterProps> = ({
         block ? 'grid min-w-0 grid-cols-[minmax(0,1fr)]' : 'inline-grid'
       } align-top ${alignClass} ${className}`}
     >
-      {/* Full text for screen readers, which skip the animated layers below */}
+      {/* Full text for screen readers, which skip the animated layer below */}
       <span className="sr-only">{fullText}</span>
 
-      {/* Reserve exact multi-line layout box so typing never causes layout jump */}
-      <span
-        aria-hidden="true"
-        className={`col-start-1 row-start-1 invisible select-none ${layerClassName}`}
-      >
-        {normalizedSegments.map((seg, idx) => (
-          <span key={idx} className={seg.className}>
-            {seg.text}
-          </span>
-        ))}
-      </span>
-
-      {/* Actively typed overlay */}
-      <span aria-hidden="true" className={`col-start-1 row-start-1 self-start ${layerClassName}`}>
+      {/* All text is always laid out, so the reveal never shifts the layout:
+          solid before the cursor, translucent after it. */}
+      <span aria-hidden="true" className={layerClassName}>
         {normalizedSegments.map((seg, idx) => {
-          if (remaining <= 0) return null;
-          const sliceLen = Math.min(seg.text.length, remaining);
-          remaining -= sliceLen;
+          const solidLen = Math.max(0, Math.min(seg.text.length, remaining));
+          remaining -= solidLen;
+          const showCursorHere = isTyping && !cursorPlaced && solidLen < seg.text.length;
+          if (showCursorHere) cursorPlaced = true;
           return (
-            <span key={idx} className={seg.className}>
-              {seg.text.slice(0, sliceLen)}
-            </span>
+            <React.Fragment key={idx}>
+              {solidLen > 0 && <span className={seg.className}>{seg.text.slice(0, solidLen)}</span>}
+              {showCursorHere && cursor}
+              {solidLen < seg.text.length && (
+                <span className={`${seg.className ?? ''} opacity-25`}>{seg.text.slice(solidLen)}</span>
+              )}
+            </React.Fragment>
           );
         })}
-        {isTyping && (
-          <span
-            aria-hidden="true"
-            className="ml-0.5 inline-block h-[0.88em] w-[2px] translate-y-[0.08em] bg-[#FF7700] animate-pulse"
-          />
-        )}
       </span>
     </span>
   );
