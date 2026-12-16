@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, Phone, Send, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import { Portal } from './Portal';
 
 const DOOR_TRANSITION = 'transition-[translate] duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none';
 const NODE_STAGGER_MS = 380;
@@ -496,12 +497,13 @@ export const ContactSection: React.FC = () => {
 
       {/* Message Composer Popup Modal */}
       {composerOpen && (
+        <Portal>
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Message composer"
           onClick={() => setComposerOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <form
             onClick={(e) => e.stopPropagation()}
@@ -656,6 +658,7 @@ export const ContactSection: React.FC = () => {
             </div>
           </form>
         </div>
+        </Portal>
       )}
     </section>
   );

@@ -18,7 +18,8 @@ import {
   ProjectItem,
 } from '../data/portfolioData';
 import { CaseStudyDetailView } from './CaseStudyDetailView';
-import { ScrollTypewriter } from './ScrollTypewriter';
+import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
+import { Portal } from './Portal';
 
 interface ProjectsSectionProps {
   requestedCaseStudy?: { id: 'citracker' | 'posture-vest'; nonce: number } | null;
@@ -35,30 +36,33 @@ const AmplifiedCitVisual: React.FC = () => (
       }}
     />
     <div className="relative flex items-center justify-between border-b border-[#FF7700] pb-3">
-      <span className="font-mono text-[11px] tracking-[0.08em] text-[#FF7700]">
-        CIT ORGANIZATIONS HUB
-      </span>
-      <span className="font-mono text-[10px] text-[#F4D35E]">IDENTITY SYSTEM</span>
+      <Typed
+        text="CIT ORGANIZATIONS HUB"
+        className="font-mono text-[11px] tracking-[0.08em] text-[#FF7700]"
+      />
+      <Typed text="IDENTITY SYSTEM" className="font-mono text-[10px] text-[#F4D35E]" />
     </div>
     <div className="relative my-auto py-3">
       <p className="font-display text-2xl font-semibold leading-tight text-[#FAF0CA]">
-        Amplified Campus Voices
+        <Typed text="Amplified Campus Voices" />
       </p>
       <p className="mt-1.5 text-xs text-[#B4B6C2]">
-        Unified event calendar · Org directory · Editorial publication grid
+        <Typed text="Unified event calendar · Org directory · Editorial publication grid" />
       </p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {['Events', 'Officers', 'Bulletins'].map((item, i) => (
           <div key={item} className="rounded-[6px] border border-[#FF7700] bg-[#14151C] p-2.5">
-            <span className="font-mono text-[10px] text-[#FF7700]">0{i + 1}</span>
-            <p className="mt-1 text-xs font-medium text-[#FAF0CA]">{item}</p>
+            <Typed text={`0${i + 1}`} showCaret={false} className="font-mono text-[10px] text-[#FF7700]" />
+            <p className="mt-1 text-xs font-medium text-[#FAF0CA]">
+              <Typed text={item} />
+            </p>
           </div>
         ))}
       </div>
     </div>
     <div className="relative flex items-center justify-between border-t border-white/10 pt-2.5 font-mono text-[10px] text-[#7A7D8C]">
-      <span>Typography: Fraunces / Sans</span>
-      <span className="text-[#F4D35E]">Prototype Visual</span>
+      <Typed text="Typography: Fraunces / Sans" />
+      <Typed text="Prototype Visual" className="text-[#F4D35E]" />
     </div>
   </div>
 );
@@ -86,9 +90,10 @@ const InteractiveAuthUiVisual: React.FC = () => {
       className="flex size-full flex-col justify-between bg-[#0E1016] p-4 sm:p-5 text-[#FAF0CA]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-[#FF7700] pb-2.5">
-        <span className="font-mono text-[10px] tracking-[0.06em] text-[#FF7700]">
-          LIVE MICRO-PROTOTYPE
-        </span>
+        <Typed
+          text="LIVE MICRO-PROTOTYPE"
+          className="font-mono text-[10px] tracking-[0.06em] text-[#FF7700]"
+        />
         <div className="flex items-center gap-1 rounded-[4px] bg-black p-0.5 border border-white/10">
           <button
             type="button"
@@ -100,7 +105,7 @@ const InteractiveAuthUiVisual: React.FC = () => {
               mode === 'login' ? 'bg-[#F4D35E] text-[#002350] font-semibold' : 'text-[#B4B6C2] hover:text-[#FAF0CA]'
             }`}
           >
-            Sign In
+            <Typed text="Sign In" />
           </button>
           <button
             type="button"
@@ -114,7 +119,7 @@ const InteractiveAuthUiVisual: React.FC = () => {
                 : 'text-[#B4B6C2] hover:text-[#FAF0CA]'
             }`}
           >
-            Register
+            <Typed text="Register" />
           </button>
         </div>
       </div>
@@ -144,12 +149,17 @@ const InteractiveAuthUiVisual: React.FC = () => {
             type="submit"
             className="cursor-pointer rounded-[2px] bg-[#F4D35E] px-3 py-1.5 text-[11px] font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:text-white"
           >
-            {mode === 'login' ? 'Test Sign In' : 'Test Register'}
+            <Typed text={mode === 'login' ? 'Test Sign In' : 'Test Register'} />
           </button>
           {feedback && (
             <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#F4D35E]">
               <CheckCircle2 className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate max-w-[160px]">{feedback}</span>
+              <Typed
+                text={feedback}
+                block
+                layerClassName="truncate"
+                className="max-w-[160px]"
+              />
             </span>
           )}
         </div>
@@ -198,17 +208,18 @@ export const ProjectMediaPreview: React.FC<{
           }}
         />
         <div className="relative flex items-center justify-between border-b border-white/10 pb-2.5">
-          <span className="font-mono text-[10px] tracking-[0.08em] text-[#FF7700]">
-            {project.placeholderMeta.code}
-          </span>
-          <span className="font-mono text-[10px] text-[#787C8C]">NEUTRAL PLACEHOLDER</span>
+          <Typed
+            text={project.placeholderMeta.code}
+            className="font-mono text-[10px] tracking-[0.08em] text-[#FF7700]"
+          />
+          <Typed text="NEUTRAL PLACEHOLDER" className="font-mono text-[10px] text-[#787C8C]" />
         </div>
         <div className="relative my-auto py-3">
           <p className="font-display text-lg font-semibold leading-snug text-[#FAF0CA] sm:text-xl">
-            {project.placeholderMeta.label}
+            <Typed text={project.placeholderMeta.label} />
           </p>
           <p className="mt-1.5 font-mono text-[11px] text-[#B0B3C0]">
-            Prototype photography pending — real UI screens omitted rather than fabricated
+            <Typed text="Prototype photography pending — real UI screens omitted rather than fabricated" />
           </p>
           <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {project.placeholderMeta.specs.map((spec, idx) => (
@@ -216,24 +227,31 @@ export const ProjectMediaPreview: React.FC<{
                 key={spec}
                 className="rounded-[4px] border border-white/10 bg-[#14161F] px-2.5 py-2"
               >
-                <span className="block font-mono text-[10px] text-[#F4D35E]">0{idx + 1}</span>
-                <span className="mt-0.5 block text-[11px] font-medium leading-snug text-[#FAF0CA]/90">
-                  {spec}
-                </span>
+                <Typed
+                  text={`0${idx + 1}`}
+                  block
+                  showCaret={false}
+                  className="font-mono text-[10px] text-[#F4D35E]"
+                />
+                <Typed
+                  text={spec}
+                  block
+                  className="mt-0.5 text-[11px] font-medium leading-snug text-[#FAF0CA]/90"
+                />
               </div>
             ))}
           </div>
         </div>
         <div className="relative flex items-center justify-between border-t border-white/10 pt-2 font-mono text-[10px] text-[#787C8C]">
-          <span>{project.file}</span>
-          <span>{project.year}</span>
+          <Typed text={project.file} />
+          <Typed text={project.year} />
         </div>
       </div>
     );
   }
   return (
     <div className="flex size-full items-center justify-center bg-[#14151C] p-6 text-center">
-      <span className="font-mono text-xs text-[#7A7D8C]">{project.title}</span>
+      <Typed text={project.title} className="font-mono text-xs text-[#7A7D8C]" />
     </div>
   );
 };
@@ -245,7 +263,7 @@ const ProjectGalleryStrip: React.FC<{
 }> = ({ gallery, activeIndex, onSelect }) => (
   <div className="mt-3">
     <p className="mb-2 font-mono text-[11px] text-[#F4D35E]">
-      Artwork &amp; Sprite Gallery ({activeIndex + 1} / {gallery.length})
+      <Typed text={`Artwork & Sprite Gallery (${activeIndex + 1} / ${gallery.length})`} />
     </p>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {gallery.map((item, idx) => {
@@ -271,9 +289,12 @@ const ProjectGalleryStrip: React.FC<{
                 className="block size-full object-contain"
               />
             </div>
-            <span className="block truncate px-2 py-1.5 font-mono text-[10px]">
-              {item.label}
-            </span>
+            <Typed
+              text={item.label}
+              block
+              layerClassName="truncate"
+              className="px-2 py-1.5 font-mono text-[10px]"
+            />
           </button>
         );
       })}
@@ -494,6 +515,7 @@ const PreservedScrollDeck: React.FC<{
             </h3>
           </div>
 
+          <TypewriterScope mode="inview">
           <div className="absolute inset-0">
             {deckProjects.map((project, idx) => {
               const offset = centerOffset(idx);
@@ -530,9 +552,12 @@ const PreservedScrollDeck: React.FC<{
                         <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                         <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                       </span>
-                      <span className="truncate font-mono text-[11px] font-semibold tracking-[1px] uppercase">
-                        {project.file}
-                      </span>
+                      <Typed
+                        text={project.file}
+                        block
+                        layerClassName="truncate"
+                        className="font-mono text-[11px] font-semibold tracking-[1px] uppercase"
+                      />
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
@@ -541,11 +566,17 @@ const PreservedScrollDeck: React.FC<{
                       </div>
                       <div className="mt-3">
                         <h4 className="font-display text-lg font-semibold text-[#FAF0CA] sm:text-xl">
-                          {project.title}
+                          <Typed text={project.title} />
                         </h4>
-                        <p className="mt-1 line-clamp-2 text-xs text-[#B0B3C0]">
-                          <span className="font-semibold text-[#FF7700]">Role:</span> {project.role}
-                        </p>
+                        <Typed
+                          segments={[
+                            { text: 'Role: ', className: 'font-semibold text-[#FF7700]' },
+                            { text: project.role },
+                          ]}
+                          block
+                          layerClassName="line-clamp-2"
+                          className="mt-1 text-xs text-[#B0B3C0]"
+                        />
                       </div>
                     </div>
                   </article>
@@ -560,6 +591,7 @@ const PreservedScrollDeck: React.FC<{
               );
             })}
           </div>
+          </TypewriterScope>
         </div>
       </div>
 
@@ -583,6 +615,7 @@ const PreservedScrollDeck: React.FC<{
       >
         <div data-backdrop="true" className="flex min-h-full items-center justify-center py-6">
           {activeProject && (
+            <TypewriterScope mode="auto">
             <div
               ref={modalBoxRef}
               className={`relative overflow-hidden rounded-[12px] border border-[#FF7700] bg-[#14161F] text-[#FAF0CA] shadow-[7px_7px_0px_0px_#FF7700] transition-[width] duration-200 ${
@@ -596,11 +629,14 @@ const PreservedScrollDeck: React.FC<{
                     <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                     <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                   </span>
-                  <span className="font-mono text-xs font-semibold tracking-[1px] uppercase">
-                    {deckShowCaseStudy && activeProject.caseStudyId
-                      ? `${activeProject.caseStudyId}.case-study`
-                      : activeProject.file}
-                  </span>
+                  <Typed
+                    text={
+                      deckShowCaseStudy && activeProject.caseStudyId
+                        ? `${activeProject.caseStudyId}.case-study`
+                        : activeProject.file
+                    }
+                    className="font-mono text-xs font-semibold tracking-[1px] uppercase"
+                  />
                 </div>
                 <button
                   type="button"
@@ -636,16 +672,16 @@ const PreservedScrollDeck: React.FC<{
 
                     <div className="mt-5">
                       <p className="font-mono text-xs text-[#F4D35E]">
-                        {activeProject.category} · {activeProject.year}
+                        <Typed text={`${activeProject.category} · ${activeProject.year}`} />
                       </p>
                       <h4 className="mt-1.5 font-display text-2xl font-semibold text-[#FAF0CA]">
-                        {activeProject.title}
+                        <Typed text={activeProject.title} />
                       </h4>
                       <p className="mt-1 text-sm font-semibold text-[#FF7700]">
-                        Role: {activeProject.role}
+                        <Typed text={`Role: ${activeProject.role}`} />
                       </p>
                       <p className="mt-3 text-sm leading-relaxed text-[#B0B3C0]">
-                        {activeProject.description}
+                        <Typed text={activeProject.description} />
                       </p>
 
                       <ul className="mt-4 space-y-1.5 border-t border-white/10 pt-3 text-xs leading-relaxed text-[#FAF0CA]/90 sm:text-sm">
@@ -655,13 +691,13 @@ const PreservedScrollDeck: React.FC<{
                               className="mt-1.5 size-1.5 shrink-0 bg-[#FF7700]"
                               aria-hidden="true"
                             />
-                            <span>{item}</span>
+                            <Typed text={item} />
                           </li>
                         ))}
                       </ul>
 
                       <p className="mt-4 font-mono text-xs text-[#787C8C]">
-                        {activeProject.tags.join(' · ')}
+                        <Typed text={activeProject.tags.join(' · ')} />
                       </p>
 
                       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -672,7 +708,7 @@ const PreservedScrollDeck: React.FC<{
                             className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-[#F4D35E] px-4 py-2 text-xs font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:text-white"
                           >
                             <BookOpen className="size-3.5" aria-hidden="true" />
-                            <span>Detailed Case Study</span>
+                            <Typed text="Detailed Case Study" />
                             <ArrowUpRight className="size-3.5" aria-hidden="true" />
                           </button>
                         )}
@@ -684,7 +720,7 @@ const PreservedScrollDeck: React.FC<{
                             rel="noreferrer"
                             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[6px] border border-[#FF7700] px-4 py-2 text-xs font-semibold text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white"
                           >
-                            <span>{link.label}</span>
+                            <Typed text={link.label} />
                             <ArrowUpRight className="size-3.5" aria-hidden="true" />
                           </a>
                         ))}
@@ -694,6 +730,7 @@ const PreservedScrollDeck: React.FC<{
                 )}
               </div>
             </div>
+            </TypewriterScope>
           )}
         </div>
       </dialog>
@@ -852,7 +889,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                     : 'border border-[#FF7700] bg-[#0E1016] text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white'
                 }`}
               >
-                <span>{archiveOpen ? 'Collapse Archive' : `Open Archive (${filteredProjects.length})`}</span>
+                <Typed
+                  text={archiveOpen ? 'Collapse Archive' : `Open Archive (${filteredProjects.length})`}
+                />
                 <ChevronDown
                   className={`size-4 transition-transform duration-200 ${
                     archiveOpen ? 'rotate-180' : ''
@@ -868,9 +907,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
             <div id="project-archive-carousel-panel" className="mt-6 border-t border-white/10 pt-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="font-mono text-xs text-[#B0B3C0]">
-                  Slide {String(activeSlide + 1).padStart(2, '0')} /{' '}
-                  {String(filteredProjects.length).padStart(2, '0')} · Click any card for details
-                  &amp; case study options
+                  <Typed
+                    text={`Slide ${String(activeSlide + 1).padStart(2, '0')} / ${String(
+                      filteredProjects.length
+                    ).padStart(2, '0')} · Click any card for details & case study options`}
+                  />
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -901,6 +942,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                 aria-label="Project archive carousel"
                 className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
+                <TypewriterScope mode="inview">
                 {filteredProjects.map((project, idx) => (
                   <article
                     key={project.id}
@@ -932,13 +974,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                               }`}
                             />
                           </span>
-                          <span className="font-mono text-[11px] font-semibold uppercase">
-                            {project.file}
-                          </span>
+                          <Typed text={project.file} className="font-mono text-[11px] font-semibold uppercase" />
                         </div>
-                        <span className="font-mono text-[10px] font-semibold">
-                          {project.tier === 'primary' ? 'CASE STUDY' : project.year}
-                        </span>
+                        <Typed
+                          text={project.tier === 'primary' ? 'CASE STUDY' : project.year}
+                          className="font-mono text-[10px] font-semibold"
+                        />
                       </div>
 
                       <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#07070A]">
@@ -957,18 +998,22 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                           <ScrollTypewriter text={project.title} startRatio={0.97} endRatio={0.62} />
                         </h3>
                         <p className="mt-1 text-xs font-medium text-[#F4D35E]">
-                          Role: {project.role}
+                          <Typed text={`Role: ${project.role}`} />
                         </p>
-                        <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[#B0B3C0]">
-                          {project.description}
-                        </p>
+                        <Typed
+                          text={project.description}
+                          block
+                          layerClassName="line-clamp-2"
+                          className="mt-2.5 text-sm leading-relaxed text-[#B0B3C0]"
+                        />
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/10 px-5 py-3.5">
-                      <span className="font-mono text-[11px] text-[#787C8C]">
-                        {project.tags.slice(0, 2).join(' · ')}
-                      </span>
+                      <Typed
+                        text={project.tags.slice(0, 2).join(' · ')}
+                        className="font-mono text-[11px] text-[#787C8C]"
+                      />
                       <div className="flex items-center gap-2.5">
                         {project.caseStudyId && (
                           <button
@@ -977,7 +1022,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                             className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#F4D35E] px-3 py-1.5 text-xs font-semibold text-[#002350] transition-colors hover:bg-[#FF7700] hover:text-white"
                           >
                             <BookOpen className="size-3.5" aria-hidden="true" />
-                            <span>Case Study</span>
+                            <Typed text="Case Study" />
                           </button>
                         )}
                         <button
@@ -986,12 +1031,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                           className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[4px] border border-[#FF7700] bg-[#14161F] px-3 py-1.5 text-xs font-semibold text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white"
                         >
                           <Eye className="size-3.5" aria-hidden="true" />
-                          <span>Details</span>
+                          <Typed text="Details" />
                         </button>
                       </div>
                     </div>
                   </article>
                 ))}
+                </TypewriterScope>
               </div>
 
               {/* Carousel Slide Index Controls */}
@@ -1018,12 +1064,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
 
       {/* Unified Project & Detailed Case Study Popup */}
       {inspectProject && (
+        <Portal>
+        <TypewriterScope mode="auto">
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${inspectProject.title} project details`}
           onClick={() => setInspectProject(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1038,11 +1086,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                   <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                   <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                 </span>
-                <span className="font-mono text-xs font-semibold uppercase">
-                  {inspectShowCaseStudy && inspectProject.caseStudyId
-                    ? `${inspectProject.caseStudyId}.case-study`
-                    : inspectProject.file}
-                </span>
+                <Typed
+                  text={
+                    inspectShowCaseStudy && inspectProject.caseStudyId
+                      ? `${inspectProject.caseStudyId}.case-study`
+                      : inspectProject.file
+                  }
+                  className="font-mono text-xs font-semibold uppercase"
+                />
               </div>
               <button
                 type="button"
@@ -1077,29 +1128,31 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                   )}
 
                   <p className="mt-5 font-mono text-xs text-[#F4D35E]">
-                    {inspectProject.category} · {inspectProject.year}
+                    <Typed text={`${inspectProject.category} · ${inspectProject.year}`} />
                   </p>
                   <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#FAF0CA]">
-                    {inspectProject.title}
+                    <Typed text={inspectProject.title} />
                   </h3>
                   <p className="mt-1 text-sm font-semibold text-[#FF7700]">
-                    Role: {inspectProject.role}
+                    <Typed text={`Role: ${inspectProject.role}`} />
                   </p>
                   <p className="mt-4 text-sm leading-relaxed text-[#B0B3C0]">
-                    {inspectProject.description}
+                    <Typed text={inspectProject.description} />
                   </p>
 
                   <ul className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm text-[#FAF0CA]/90">
                     {inspectProject.highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span className="mt-2 size-1.5 shrink-0 bg-[#FF7700]" aria-hidden="true" />
-                        <span>{item}</span>
+                        <Typed text={item} />
                       </li>
                     ))}
                   </ul>
 
                   {inspectProject.note && (
-                    <p className="mt-4 font-mono text-xs text-[#787C8C]">{inspectProject.note}</p>
+                    <p className="mt-4 font-mono text-xs text-[#787C8C]">
+                      <Typed text={inspectProject.note} />
+                    </p>
                   )}
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -1110,7 +1163,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                         className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[6px] bg-[#F4D35E] px-4 py-2 text-xs font-semibold text-[#002350] hover:bg-[#FF7700] hover:text-white"
                       >
                         <BookOpen className="size-3.5" aria-hidden="true" />
-                        <span>Detailed Case Study</span>
+                        <Typed text="Detailed Case Study" />
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </button>
                     )}
@@ -1122,7 +1175,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
                         rel="noreferrer"
                         className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[6px] border border-[#FF7700] px-4 py-2 text-xs font-semibold text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
                       >
-                        <span>{link.label}</span>
+                        <Typed text={link.label} />
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </a>
                     ))}
@@ -1132,6 +1185,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ requestedCaseS
             </div>
           </div>
         </div>
+        </TypewriterScope>
+        </Portal>
       )}
     </section>
   );

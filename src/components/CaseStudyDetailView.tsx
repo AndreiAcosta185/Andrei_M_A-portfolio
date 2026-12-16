@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { CASE_STUDIES, PROFILE } from '../data/portfolioData';
+import { Typed } from './ScrollTypewriter';
 
 interface CaseStudyDetailViewProps {
   studyId: 'citracker' | 'posture-vest';
@@ -55,11 +56,11 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
           className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#FF7700] bg-[#0E1016] px-3 py-1.5 font-mono text-xs font-semibold text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
-          <span>Back to Project Overview</span>
+          <Typed text="Back to Project Overview" />
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-mono text-[11px] text-[#F4D35E]">{study.timeline}</span>
+          <Typed text={study.timeline} className="font-mono text-[11px] text-[#F4D35E]" />
           {studyId === 'citracker' && (
             <a
               href={PROFILE.links.thesisDoc}
@@ -68,7 +69,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
               className="inline-flex min-h-[32px] items-center gap-1.5 rounded-[4px] border border-[#FF7700] bg-[#0E1016] px-3 py-1 text-xs font-semibold text-[#FAF0CA] transition-colors hover:bg-[#FF7700] hover:text-white"
             >
               <BookOpen className="size-3.5 text-[#F4D35E]" aria-hidden="true" />
-              <span>Thesis Doc</span>
+              <Typed text="Thesis Doc" />
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </a>
           )}
@@ -79,14 +80,22 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
       <div className="overflow-hidden rounded-[8px] border border-[#FF7700] bg-[#0E1016]">
         <div className="grid grid-cols-1 items-center gap-5 p-4 sm:p-5 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[11px] text-[#FF7700]">{study.discipline}</p>
+            <p className="font-mono text-[11px] text-[#FF7700]">
+              <Typed text={study.discipline} />
+            </p>
             <h3 className="mt-1 font-display text-2xl font-semibold text-[#FAF0CA]">
-              {study.title}
+              <Typed text={study.title} />
             </h3>
-            <p className="mt-0.5 text-sm font-medium text-[#F4D35E]">{study.subtitle}</p>
+            <p className="mt-0.5 text-sm font-medium text-[#F4D35E]">
+              <Typed text={study.subtitle} />
+            </p>
             <p className="mt-2.5 text-xs leading-relaxed text-[#B0B3C0] sm:text-sm">
-              <strong className="font-semibold text-[#FAF0CA]">My Role: </strong>
-              {study.roleSummary}
+              <Typed
+                segments={[
+                  { text: 'My Role: ', className: 'font-semibold text-[#FAF0CA]' },
+                  { text: study.roleSummary },
+                ]}
+              />
             </p>
             {study.scopeBoundaryNote && (
               <div className="mt-3 rounded-[6px] border border-[#F4D35E]/50 bg-[#14161F] px-3 py-2">
@@ -95,7 +104,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                     className="mt-0.5 size-3.5 shrink-0 text-[#F4D35E]"
                     aria-hidden="true"
                   />
-                  <span>{study.scopeBoundaryNote}</span>
+                  <Typed text={study.scopeBoundaryNote} />
                 </p>
               </div>
             )}
@@ -111,15 +120,17 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
               />
             ) : (
               <div className="flex min-h-[150px] size-full flex-col justify-between bg-[#14161F] p-3.5 text-center">
-                <span className="font-mono text-[10px] text-[#F4D35E]">
-                  WEARABLE STUDY · PHOTO PENDING
-                </span>
+                <Typed
+                  text="WEARABLE STUDY · PHOTO PENDING"
+                  className="font-mono text-[10px] text-[#F4D35E]"
+                />
                 <p className="font-display text-base font-semibold text-[#FAF0CA]">
-                  {study.title}
+                  <Typed text={study.title} />
                 </p>
-                <span className="font-mono text-[10px] text-[#B0B3C0]">
-                  Ergonomics · Fit Trials · Evaluation
-                </span>
+                <Typed
+                  text="Ergonomics · Fit Trials · Evaluation"
+                  className="font-mono text-[10px] text-[#B0B3C0]"
+                />
               </div>
             )}
           </div>
@@ -134,9 +145,11 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
               } ${idx % 2 === 1 ? 'border-l border-white/10' : ''}`}
             >
               <p className="font-mono text-[10px] uppercase tracking-[0.04em] text-[#FF7700]">
-                {fact.label}
+                <Typed text={fact.label} />
               </p>
-              <p className="mt-0.5 text-xs font-medium text-[#FAF0CA]">{fact.value}</p>
+              <p className="mt-0.5 text-xs font-medium text-[#FAF0CA]">
+                <Typed text={fact.value} />
+              </p>
             </div>
           ))}
         </div>
@@ -147,11 +160,12 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div className="flex items-center gap-2.5">
             <p className="font-mono text-xs tracking-[0.06em] text-[#FF7700]">
-              CASE STUDY CHAPTERS
+              <Typed text="CASE STUDY CHAPTERS" />
             </p>
-            <span className="font-mono text-[11px] text-[#787C8C] tabular-nums">
-              ({activeSection.label} / {study.sections.length})
-            </span>
+            <Typed
+              text={`(${activeSection.label} / ${study.sections.length})`}
+              className="font-mono text-[11px] text-[#787C8C] tabular-nums"
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -186,7 +200,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
               }`}
             >
               <LayoutGrid className="size-3.5" aria-hidden="true" />
-              <span>{showAllChapters ? 'Compact View' : 'View All (15)'}</span>
+              <Typed text={showAllChapters ? 'Compact View' : 'View All (15)'} />
             </button>
           </div>
         </div>
@@ -220,9 +234,9 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                             isSelected ? 'text-[#002350]' : 'text-[#FF7700]'
                           }`}
                         >
-                          {sec.label}
+                          <Typed text={sec.label} showCaret={false} />
                         </span>
-                        <span className="truncate">{sec.heading}</span>
+                        <Typed text={sec.heading} block layerClassName="truncate" />
                       </button>
                     </li>
                   );
@@ -230,22 +244,28 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
               </ol>
             </nav>
 
-            <article className="flex flex-col justify-between rounded-[6px] border border-[#FF7700] bg-[#14161F] p-4 lg:col-span-7">
+            <article
+              key={activeSection.id}
+              className="flex flex-col justify-between rounded-[6px] border border-[#FF7700] bg-[#14161F] p-4 lg:col-span-7"
+            >
               <div>
                 <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-2">
                   <h4 className="font-display text-lg font-semibold text-[#FAF0CA]">
-                    {activeSection.heading}
+                    <Typed text={activeSection.heading} />
                   </h4>
-                  <span className="font-mono text-[11px] tabular-nums text-[#FF7700]">
-                    {activeSection.label} / {study.sections.length}
-                  </span>
+                  <Typed
+                    text={`${activeSection.label} / ${study.sections.length}`}
+                    className="font-mono text-[11px] tabular-nums text-[#FF7700]"
+                  />
                 </div>
 
                 <div className="mt-3 space-y-2 text-xs leading-relaxed text-[#B0B3C0] sm:text-sm">
-                  {Array.isArray(activeSection.body) ? (
-                    activeSection.body.map((p, i) => <p key={i}>{p}</p>)
-                  ) : (
-                    <p>{activeSection.body}</p>
+                  {(Array.isArray(activeSection.body) ? activeSection.body : [activeSection.body]).map(
+                    (p, i) => (
+                      <p key={i}>
+                        <Typed text={p} />
+                      </p>
+                    )
                   )}
 
                   {activeSection.bullets && (
@@ -256,7 +276,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                             className="mt-1.5 size-1.5 shrink-0 bg-[#FF7700]"
                             aria-hidden="true"
                           />
-                          <span>{bullet}</span>
+                          <Typed text={bullet} />
                         </li>
                       ))}
                     </ul>
@@ -265,7 +285,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                   {activeSection.placeholderNote && (
                     <div className="mt-2.5 flex items-start gap-2 rounded-[4px] border border-dashed border-[#F4D35E]/50 bg-[#0E1016] p-2.5 font-mono text-[11px] text-[#F4D35E]">
                       <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                      <span>{activeSection.placeholderNote}</span>
+                      <Typed text={activeSection.placeholderNote} />
                     </div>
                   )}
                 </div>
@@ -279,21 +299,25 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                     className="inline-flex cursor-pointer items-center gap-1 text-[#B0B3C0] transition-colors hover:text-[#FAF0CA]"
                   >
                     <ChevronLeft className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">
-                      Prev: {study.sections[activeIndex - 1].heading}
-                    </span>
+                    <Typed
+                      text={`Prev: ${study.sections[activeIndex - 1].heading}`}
+                      block
+                      layerClassName="truncate"
+                    />
                   </button>
                 ) : (
-                  <span>Start of {study.title}</span>
+                  <Typed text={`Start of ${study.title}`} />
                 )}
                 <button
                   type="button"
                   onClick={handleNextChapter}
                   className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[#F4D35E] transition-colors hover:text-[#FF7700]"
                 >
-                  <span className="truncate">
-                    Next: {study.sections[(activeIndex + 1) % study.sections.length].heading}
-                  </span>
+                  <Typed
+                    text={`Next: ${study.sections[(activeIndex + 1) % study.sections.length].heading}`}
+                    block
+                    layerClassName="truncate"
+                  />
                   <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
                 </button>
               </div>
@@ -319,18 +343,19 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                 >
                   <div className="flex items-baseline justify-between gap-2 border-b border-white/10 pb-1.5">
                     <h4 className="font-display text-base font-semibold text-[#FAF0CA]">
-                      {sec.heading}
+                      <Typed text={sec.heading} />
                     </h4>
-                    <span className="font-mono text-[11px] tabular-nums text-[#FF7700]">
-                      {sec.label}
-                    </span>
+                    <Typed
+                      text={sec.label}
+                      className="font-mono text-[11px] tabular-nums text-[#FF7700]"
+                    />
                   </div>
                   <div className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#B0B3C0]">
-                    {Array.isArray(sec.body) ? (
-                      sec.body.map((p, i) => <p key={i}>{p}</p>)
-                    ) : (
-                      <p>{sec.body}</p>
-                    )}
+                    {(Array.isArray(sec.body) ? sec.body : [sec.body]).map((p, i) => (
+                      <p key={i}>
+                        <Typed text={p} />
+                      </p>
+                    ))}
                     {sec.bullets && (
                       <ul className="space-y-1 pt-1 text-[#FAF0CA]/90">
                         {sec.bullets.map((bullet) => (
@@ -339,7 +364,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                               className="mt-1.5 size-1 shrink-0 bg-[#FF7700]"
                               aria-hidden="true"
                             />
-                            <span>{bullet}</span>
+                            <Typed text={bullet} />
                           </li>
                         ))}
                       </ul>
@@ -347,7 +372,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                     {sec.placeholderNote && (
                       <div className="mt-1.5 flex items-start gap-1.5 rounded-[4px] border border-dashed border-[#F4D35E]/50 bg-[#0E1016] p-2 font-mono text-[10px] text-[#F4D35E]">
                         <AlertCircle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-                        <span>{sec.placeholderNote}</span>
+                        <Typed text={sec.placeholderNote} />
                       </div>
                     )}
                   </div>

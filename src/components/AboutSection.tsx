@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import { RotateCcw } from 'lucide-react';
 import { ABOUT_PORTRAITS, PROFILE } from '../data/portfolioData';
 import { useDesktopPointerEnabled, useDraggableWindow } from './PreservedEffects';
-import { ScrollTypewriter } from './ScrollTypewriter';
+import { ScrollTypewriter, Typed } from './ScrollTypewriter';
 
 interface WindowManagerContextValue {
   enabled: boolean;
@@ -80,9 +80,12 @@ const EditorialWindow: React.FC<EditorialWindowProps> = ({
               />
             ))}
           </span>
-          <span className="truncate font-mono text-xs font-semibold tracking-[1.2px] uppercase">
-            {title}
-          </span>
+          <Typed
+            text={title}
+            block
+            layerClassName="truncate"
+            className="font-mono text-xs font-semibold tracking-[1.2px] uppercase"
+          />
         </div>
 
         {ctx?.enabled && (
@@ -91,7 +94,7 @@ const EditorialWindow: React.FC<EditorialWindowProps> = ({
               isAccent ? 'text-[#FAF0CA]/75' : 'text-[#002350]/75'
             }`}
           >
-            Drag
+            <Typed text="Drag" />
           </span>
         )}
       </div>
@@ -168,12 +171,12 @@ export const AboutSection: React.FC = () => {
                 className="inline-flex min-h-[40px] w-fit cursor-pointer items-center gap-2 rounded-[6px] border border-[#FF7700] bg-[#07070A] px-3.5 py-2 font-mono text-xs text-[#FF7700] transition-colors hover:bg-[#FF7700] hover:text-white"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
-                <span>Reset windows</span>
+                <Typed text="Reset windows" />
               </button>
             ) : (
               desktopEnabled && (
                 <p className="font-mono text-xs text-[#B0B3C0]">
-                  psst — you can drag these windows around ↗
+                  <Typed text="psst — you can drag these windows around ↗" />
                 </p>
               )
             )}
@@ -286,7 +289,7 @@ export const AboutSection: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#FF7700] bg-[#0E1016] px-4 py-2.5 sm:px-5">
                   <p className="font-display text-sm font-semibold tracking-[0.02em] text-[#F4D35E]">
-                    Open for employment &amp; freelance!
+                    <Typed text="Open for employment & freelance!" />
                   </p>
                   <div
                     role="group"
@@ -305,7 +308,7 @@ export const AboutSection: React.FC = () => {
                             : 'text-[#B0B3C0] hover:bg-white/10 hover:text-[#FAF0CA]'
                         }`}
                       >
-                        0{idx + 1}
+                        <Typed text={`0${idx + 1}`} showCaret={false} />
                       </button>
                     ))}
                   </div>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Award, ExternalLink, Eye, X } from 'lucide-react';
 import { CERTIFICATIONS, CertificationItem } from '../data/portfolioData';
-import { ScrollTypewriter } from './ScrollTypewriter';
+import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
+import { Portal } from './Portal';
 
 export const CertificationsSection: React.FC = () => {
   const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
@@ -55,25 +56,35 @@ export const CertificationsSection: React.FC = () => {
                 className="relative flex aspect-[4/3] w-full cursor-pointer flex-col justify-between border-b border-[#FF7700] bg-[#0E1016] p-5 text-left text-[#FAF0CA] transition-colors hover:bg-[#191C27] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F4D35E]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] tracking-[0.08em] text-[#FF7700]">
-                    {cert.issuer.toUpperCase()} · 0{index + 1}
-                  </span>
+                  <Typed
+                    text={`${cert.issuer.toUpperCase()} · 0${index + 1}`}
+                    className="font-mono text-[11px] tracking-[0.08em] text-[#FF7700]"
+                  />
                   <Award className="size-4 text-[#F4D35E]" aria-hidden="true" />
                 </div>
 
                 <div className="my-auto border-y border-white/10 py-4">
-                  <p className="font-mono text-[10px] text-[#787C8C]">CERTIFICATE OF COMPLETION</p>
-                  <p className="mt-1.5 font-display text-xl font-semibold text-[#FAF0CA]">
-                    {cert.title}
+                  <p className="font-mono text-[10px] text-[#787C8C]">
+                    <Typed text="CERTIFICATE OF COMPLETION" />
                   </p>
-                  <p className="mt-1 text-xs text-[#B0B3C0]">Awarded to Andrei Acosta</p>
+                  <p className="mt-1.5 font-display text-xl font-semibold text-[#FAF0CA]">
+                    <Typed text={cert.title} />
+                  </p>
+                  <p className="mt-1 text-xs text-[#B0B3C0]">
+                    <Typed text="Awarded to Andrei Acosta" />
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between font-mono text-[10px] text-[#787C8C]">
-                  <span className="truncate max-w-[180px]">{cert.credentialId}</span>
+                  <Typed
+                    text={cert.credentialId}
+                    block
+                    layerClassName="truncate"
+                    className="max-w-[180px]"
+                  />
                   <span className="inline-flex items-center gap-1 text-[#F4D35E] group-hover:underline">
                     <Eye className="size-3" aria-hidden="true" />
-                    <span>View</span>
+                    <Typed text="View" />
                   </span>
                 </div>
               </button>
@@ -81,7 +92,7 @@ export const CertificationsSection: React.FC = () => {
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
                   <p className="font-mono text-[11px] font-medium text-[#F4D35E]">
-                    {cert.category} · {cert.issueDate}
+                    <Typed text={`${cert.category} · ${cert.issueDate}`} />
                   </p>
                   <h3 className="mt-1.5 font-display text-lg font-semibold text-[#FAF0CA]">
                     <ScrollTypewriter text={cert.title} startRatio={0.97} endRatio={0.62} />
@@ -97,7 +108,7 @@ export const CertificationsSection: React.FC = () => {
                     onClick={() => setSelectedCert(cert)}
                     className="cursor-pointer text-xs font-semibold text-[#FF7700] transition-colors hover:text-[#F4D35E]"
                   >
-                    Open Certificate
+                    <Typed text="Open Certificate" />
                   </button>
                   {cert.verifyUrl ? (
                     <a
@@ -106,12 +117,12 @@ export const CertificationsSection: React.FC = () => {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#FAF0CA] transition-colors hover:text-[#FF7700]"
                     >
-                      <span>Verify</span>
+                      <Typed text="Verify" />
                       <ExternalLink className="size-3" aria-hidden="true" />
                     </a>
                   ) : (
                     <span className="font-mono text-[10px] font-semibold text-[#F4D35E]">
-                      Image Pending
+                      <Typed text="Image Pending" />
                     </span>
                   )}
                 </div>
@@ -123,12 +134,14 @@ export const CertificationsSection: React.FC = () => {
 
       {/* Certificate Lightbox Modal */}
       {selectedCert && (
+        <Portal>
+        <TypewriterScope mode="auto">
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${selectedCert.title} certificate viewer`}
           onClick={() => setSelectedCert(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -141,9 +154,10 @@ export const CertificationsSection: React.FC = () => {
                   <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                   <span className="size-[11px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                 </span>
-                <span className="font-mono text-xs font-semibold uppercase">
-                  {selectedCert.issuer} · Certificate Viewer
-                </span>
+                <Typed
+                  text={`${selectedCert.issuer} · Certificate Viewer`}
+                  className="font-mono text-xs font-semibold uppercase"
+                />
               </div>
               <button
                 type="button"
@@ -158,43 +172,45 @@ export const CertificationsSection: React.FC = () => {
             <div className="p-6 sm:p-8">
               <div className="rounded-[8px] border border-[#FF7700] bg-[#0E1016] p-6 text-[#FAF0CA] sm:p-8">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs tracking-[0.1em] text-[#FF7700]">
-                    {selectedCert.issuer.toUpperCase()}
-                  </span>
+                  <Typed
+                    text={selectedCert.issuer.toUpperCase()}
+                    className="font-mono text-xs tracking-[0.1em] text-[#FF7700]"
+                  />
                   <Award className="size-6 text-[#F4D35E]" aria-hidden="true" />
                 </div>
 
                 <p className="mt-6 font-mono text-[11px] tracking-[0.08em] text-[#787C8C]">
-                  THIS CERTIFIES THAT
+                  <Typed text="THIS CERTIFIES THAT" />
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-[#FAF0CA]">
-                  Andrei Acosta
+                  <Typed text="Andrei Acosta" />
                 </p>
                 <p className="mt-4 text-sm text-[#B0B3C0]">
-                  has successfully completed the verified curriculum for
+                  <Typed text="has successfully completed the verified curriculum for" />
                 </p>
                 <h3 className="mt-2 font-display text-3xl font-semibold text-[#F4D35E]">
-                  {selectedCert.title}
+                  <Typed text={selectedCert.title} />
                 </h3>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 font-mono text-xs text-[#B0B3C0] sm:grid-cols-2">
                   <div>
-                    <span className="block text-[10px] text-[#787C8C]">CREDENTIAL ID</span>
-                    <span className="text-[#FAF0CA]">{selectedCert.credentialId}</span>
+                    <Typed text="CREDENTIAL ID" block className="text-[10px] text-[#787C8C]" />
+                    <Typed text={selectedCert.credentialId} className="text-[#FAF0CA]" />
                   </div>
                   <div>
-                    <span className="block text-[10px] text-[#787C8C]">DATE / STATUS</span>
-                    <span className="text-[#FAF0CA]">{selectedCert.issueDate}</span>
+                    <Typed text="DATE / STATUS" block className="text-[10px] text-[#787C8C]" />
+                    <Typed text={selectedCert.issueDate} className="text-[#FAF0CA]" />
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#B0B3C0]">{selectedCert.summary}</p>
+              <p className="mt-4 text-sm leading-relaxed text-[#B0B3C0]">
+                <Typed text={selectedCert.summary} />
+              </p>
 
               {selectedCert.isPlaceholderAsset && (
                 <p className="mt-3 rounded-[6px] border border-dashed border-[#F4D35E]/50 bg-[#0E1016] p-3 font-mono text-xs text-[#F4D35E]">
-                  [Placeholder — Actual certificate export image &amp; verification URL will be
-                  attached once supplied.]
+                  <Typed text="[Placeholder — Actual certificate export image & verification URL will be attached once supplied.]" />
                 </p>
               )}
 
@@ -206,7 +222,7 @@ export const CertificationsSection: React.FC = () => {
                     rel="noreferrer"
                     className="inline-flex min-h-[42px] items-center gap-2 rounded-[6px] bg-[#F4D35E] px-4 py-2 text-xs font-semibold text-[#002350] hover:bg-[#FF7700] hover:text-white"
                   >
-                    <span>Open Verified Certificate</span>
+                    <Typed text="Open Verified Certificate" />
                     <ExternalLink className="size-3.5" aria-hidden="true" />
                   </a>
                 )}
@@ -215,12 +231,14 @@ export const CertificationsSection: React.FC = () => {
                   onClick={() => setSelectedCert(null)}
                   className="inline-flex min-h-[42px] cursor-pointer items-center rounded-[6px] border border-[#FF7700] bg-[#0E1016] px-4 py-2 text-xs font-semibold text-[#FAF0CA] hover:bg-[#FF7700] hover:text-white"
                 >
-                  Close
+                  <Typed text="Close" />
                 </button>
               </div>
             </div>
           </div>
         </div>
+        </TypewriterScope>
+        </Portal>
       )}
     </section>
   );

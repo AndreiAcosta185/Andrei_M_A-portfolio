@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SKILL_CATEGORIES } from '../data/portfolioData';
-import { ScrollTypewriter } from './ScrollTypewriter';
+import { ScrollTypewriter, Typed, TypewriterScope } from './ScrollTypewriter';
 
 export const SkillsSection: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -164,7 +164,7 @@ export const SkillsSection: React.FC = () => {
                       selected ? 'text-[#FF7700]' : 'text-[#787C8C]'
                     }`}
                   >
-                    0{idx + 1}
+                    <Typed text={`0${idx + 1}`} showCaret={false} />
                   </span>
                   <span
                     data-skill-label
@@ -179,6 +179,7 @@ export const SkillsSection: React.FC = () => {
 
           {/* Hybrid Dark-Editorial & Butter 3-Dot Retro Skill Window (Right Column) */}
           <div ref={panelRef} className="lg:col-span-6 lg:col-start-7 lg:row-start-2">
+            <TypewriterScope mode="inview" key={current.id}>
             <div
               id="skills-tabpanel"
               role="tabpanel"
@@ -192,17 +193,20 @@ export const SkillsSection: React.FC = () => {
                     <span className="size-[12px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                     <span className="size-[12px] rounded-full border-2 border-[#002350] bg-[#FAF0CA]" />
                   </span>
-                  <span className="font-mono text-xs font-semibold tracking-[1px] uppercase">
-                    {current.fileTag}
-                  </span>
+                  <Typed
+                    text={current.fileTag}
+                    className="font-mono text-xs font-semibold tracking-[1px] uppercase"
+                  />
                 </div>
                 <span className="font-mono text-xs font-medium text-[#002350]/75 tabular-nums">
-                  {current.items.length} items
+                  <Typed text={`${current.items.length} items`} />
                 </span>
               </div>
 
               <div className="p-6 sm:p-7">
-                <p className="text-sm leading-relaxed text-[#B0B3C0]">{current.summary}</p>
+                <p className="text-sm leading-relaxed text-[#B0B3C0]">
+                  <Typed text={current.summary} />
+                </p>
 
                 {/* Preserved fade-up staggered reveal */}
                 <ul
@@ -219,12 +223,13 @@ export const SkillsSection: React.FC = () => {
                         aria-hidden="true"
                         className="size-2 shrink-0 rounded-none bg-[#FF7700]"
                       />
-                      <span>{item}</span>
+                      <Typed text={item} />
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
+            </TypewriterScope>
           </div>
         </div>
       </div>
