@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Mail, Phone, Send, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 import { Portal } from './Portal';
+import { Typed } from './ScrollTypewriter';
 
 const DOOR_TRANSITION = 'transition-[translate] duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none';
 const NODE_STAGGER_MS = 380;
@@ -373,10 +374,21 @@ export const ContactSection: React.FC = () => {
                   doorsOpen ? 'opacity-0' : 'opacity-100 delay-500'
                 }`}
               >
+                {/* Each curtain half draws the same heading at the same spot, so both
+                    reveals run in step and meet seamlessly at the seam. */}
                 <p className="max-w-2xl font-display text-[clamp(1.75rem,3.6vw,3rem)] font-semibold leading-[1.15] text-[#FAF0CA] [text-wrap:balance]">
-                  Looking for a designer-developer for your next project or team?
+                  <Typed
+                    text="Looking for a designer-developer for your next project or team?"
+                    block
+                  />
                 </p>
-                <span className="mt-5 inline-flex items-center gap-2 rounded-[6px] bg-[#F4D35E] px-5 py-2.5 font-display text-xl font-semibold text-[#002350]">
+                {/* Glows and breathes while the curtain is closed: before the first click
+                    and again every time the visitor closes it. */}
+                <span
+                  className={`mt-5 inline-flex items-center gap-2 rounded-[6px] bg-[#F4D35E] px-5 py-2.5 font-display text-xl font-semibold text-[#002350] ${
+                    doorsOpen ? '' : 'connect-pulse'
+                  }`}
+                >
                   Let’s connect.
                 </span>
               </div>
